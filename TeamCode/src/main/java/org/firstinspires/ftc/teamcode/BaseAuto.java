@@ -113,5 +113,5 @@ public class BaseAuto extends LinearOpMode {
 
     }
     public void waitPivot() {while(robot.arm.pivot.isBusy());}
-    public void waitSlide() {while(robot.slide.pivot.isBusy());}
+    public void waitSlide() {while(robot.arm.slide.isBusy());}
 }
