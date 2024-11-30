@@ -10,21 +10,29 @@ public class AutoTest2 extends BaseAuto {
     public void runOpMode() {
         // initialize robot
         super.runOpMode();
-        super.robot.autonomous=true;
+        robot.autonomous=true;
+        debug("driving forward");
         encoderDrive(1000,-24,-24,-24,-24,4);
+        debug("moving pivot");
         movePivot(0.4,0.5);
-        while(robot.arm.pivot.isBusy()){};
+        waitPivot();
+        debug("moving slide");
         moveSlide(3,1);
-        while(robot.arm.slide.isBusy()){};
-        movePivot(0.3,0.3);
-        encoderDrive(0300,2,2,2,2,1);
-        sleep(2000);
+        debug("waiting for slide");
+        waitSlide();
+        sleep(4000);
+        debug("moving slide back");
         moveSlide(0,1);
+        debug("waiting for slide");
+        waitSlide();
+        debug("moving pivot");
         movePivot(0,0.3);
-        sleep(2000);
-        //super.robot.arm.slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        //super.robot.arm.pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        //super.robot.arm.pivot.setPower(0.8);
+        debug("waiting for pivot");
+        waitPivot();
+        debug("strafing");
+        //robot.arm.slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        //robot.arm.pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        //robot.arm.pivot.setPower(0.8);
         encoderDrive(1000,47,-47,-47,47,4);
     }
 }

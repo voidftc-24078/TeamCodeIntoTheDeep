@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.hardware;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -9,6 +10,8 @@ public class Arm {
     // create arm object and initialize it.
     public DcMotorEx slide = null;
     public DcMotorEx pivot = null;
+    public Servo wrist = null;
+    public Servo claw = null;
 
     private Hardware hardware;
     private Telemetry.Item armTelemetry = null;
@@ -18,6 +21,8 @@ public class Arm {
     public void init() {
         slide = hardware.hwMap.get(DcMotorEx.class, "slide");
         pivot = hardware.hwMap.get(DcMotorEx.class, "pivot");
+        wrist = hardware.hwMap.get(Servo.class, "wrist");
+        claw = hardware.hwMap.get(Servo.class, "claw");
         
         slide.setDirection(DcMotor.Direction.REVERSE);
         pivot.setDirection(DcMotor.Direction.FORWARD);

@@ -100,7 +100,10 @@ public class BaseAuto extends LinearOpMode {
         robot.arm.slide.setTargetPosition((int) (distance * encoderResolution));
 
         robot.arm.slide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
+        //for(int i=0;i<power;i+=0.1){
+        //   robot.arm.slide.setPower(i);
+        //    sleep(10);
+        //}
         robot.arm.slide.setPower(power);
 
     }
@@ -112,6 +115,15 @@ public class BaseAuto extends LinearOpMode {
         robot.arm.pivot.setPower(power);
 
     }
-    public void waitPivot() {while(robot.arm.pivot.isBusy());}
-    public void waitSlide() {while(robot.arm.slide.isBusy());}
+    public void waitPivot() {
+        while(robot.arm.pivot.isBusy());
+    }
+    public void waitSlide() {
+        while(robot.arm.slide.isBusy());
+    }
+
+    public void debug(String message){
+        super.telemetry.addLine(message);
+        super.telemetry.update();
+    }
 }
