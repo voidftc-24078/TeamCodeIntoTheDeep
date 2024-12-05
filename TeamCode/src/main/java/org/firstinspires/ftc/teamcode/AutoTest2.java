@@ -20,9 +20,9 @@ public class AutoTest2 extends BaseAuto {
         moveSlide(3,1);
         debug("waiting for slide");
         waitSlide();
-        sleep(4000);
+        sleep(3000);
         debug("moving slide back");
-        moveSlide(0,1);
+        moveSlide(0.4,1);
         debug("waiting for slide");
         waitSlide();
         debug("moving pivot");

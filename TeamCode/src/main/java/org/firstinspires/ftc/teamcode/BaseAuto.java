@@ -100,11 +100,11 @@ public class BaseAuto extends LinearOpMode {
         robot.arm.slide.setTargetPosition((int) (distance * encoderResolution));
 
         robot.arm.slide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        //for(int i=0;i<power;i+=0.1){
-        //   robot.arm.slide.setPower(i);
-        //    sleep(10);
-        //}
-        robot.arm.slide.setPower(power);
+        for(double i=0;i<power;i=i+0.1){
+           robot.arm.slide.setPower(i);
+           sleep(10);
+        }
+        //robot.arm.slide.setPower(power);
 
     }
     public void movePivot(double distance,double power) {
