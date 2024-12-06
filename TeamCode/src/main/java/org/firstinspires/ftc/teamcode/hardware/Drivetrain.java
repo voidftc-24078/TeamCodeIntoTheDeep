@@ -36,10 +36,10 @@ public class Drivetrain {
 
         // make sure that the front-left motor is running in reverse,
         // as that's what makes it work.
-        fl.setDirection(DcMotor.Direction.FORWARD);
-        fr.setDirection(DcMotor.Direction.REVERSE);
-        bl.setDirection(DcMotor.Direction.REVERSE);
-        br.setDirection(DcMotor.Direction.FORWARD);
+        fl.setDirection(DcMotor.Direction.REVERSE);
+        fr.setDirection(DcMotor.Direction.FORWARD);
+        bl.setDirection(DcMotor.Direction.FORWARD);
+        br.setDirection(DcMotor.Direction.REVERSE);
 
         // by default, the robot will run using encoders.
         // this can be disabled with the "disableEncoders" class
