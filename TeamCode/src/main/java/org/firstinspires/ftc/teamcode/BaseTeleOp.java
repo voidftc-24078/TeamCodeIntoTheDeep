@@ -39,8 +39,8 @@ public class BaseTeleOp extends LinearOpMode {
         time.reset();
         telemetry.addLine("initializing robot...");
         robot.init();
-        robot.arm.slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        robot.arm.pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        //robot.arm.slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        //robot.arm.pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //telemetry.addLine("waiting for opencv...");
         //while (robot.zone==0) {}
         telemetry.addLine("READY");
@@ -133,9 +133,9 @@ public class BaseTeleOp extends LinearOpMode {
 
     public void drive(double x,double y,double rx) {
         double denominator = JavaUtil.maxOfList(JavaUtil.createListWith(JavaUtil.sumOfList(JavaUtil.createListWith(Math.abs(y), Math.abs(x), Math.abs(rx))), 1));
-        robot.drivetrain.fl.setPower(((y - x) + rx) / denominator);
+        robot.drivetrain.fl.setPower(((y - x) - rx) / denominator);
         robot.drivetrain.fr.setPower((y + x + rx) / denominator);
         robot.drivetrain.bl.setPower(((y + x) - rx) / denominator);
-        robot.drivetrain.br.setPower(((y - x) - rx) / denominator);
+        robot.drivetrain.br.setPower(((y - x) + rx) / denominator);
     }
 }
