@@ -15,8 +15,8 @@ import org.firstinspires.ftc.teamcode.hardware.Hardware;
 @Disabled
 @Autonomous(name="DO NOT USE!!! AUTO BASE LIBRARY !!!!")
 public class BaseAuto extends LinearOpMode {
-    public static double CLAW_OPEN_POSITION=60;
-    public static double CLAW_CLOSE_POSITION=0;
+    public static double CLAW_OPEN_POSITION=0.55;
+    public static double CLAW_CLOSE_POSITION=0.54;
     private ElapsedTime runtime = new ElapsedTime();
     Hardware robot = new Hardware(this);
     ElapsedTime time = new ElapsedTime();
@@ -134,4 +134,7 @@ public class BaseAuto extends LinearOpMode {
     public void openClaw() {
         robot.arm.claw.setPosition(CLAW_OPEN_POSITION);
     }
+
+    public void waitWrist(double pos) {while(robot.arm.wrist.getPosition()!=pos){}}
+    public void waitClaw(double pos) {while (robot.arm.claw.getPosition()!= pos){}}
 }

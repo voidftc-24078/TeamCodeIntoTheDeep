@@ -17,8 +17,8 @@ import org.firstinspires.ftc.teamcode.hardware.Hardware;
 @Disabled
 @TeleOp(name="DO NOT USE!!! TELEOP BASE LIBRARY !!!!")
 public class BaseTeleOp extends LinearOpMode {
-    public static double CLAW_OPEN_POSITION=60;
-    public static double CLAW_CLOSE_POSITION=0;
+    public static double CLAW_OPEN_POSITION=0.55;
+    public static double CLAW_CLOSE_POSITION=0.54;
     private ElapsedTime runtime = new ElapsedTime();
     Hardware robot = new Hardware(this);
     ElapsedTime time = new ElapsedTime();
