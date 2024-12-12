@@ -134,7 +134,4 @@ public class BaseAuto extends LinearOpMode {
     public void openClaw() {
         robot.arm.claw.setPosition(CLAW_OPEN_POSITION);
     }
-
-    public void waitWrist(double pos) {while(robot.arm.wrist.getPosition()!=pos){}}
-    public void waitClaw(double pos) {while (robot.arm.claw.getPosition()!= pos){}}
 }

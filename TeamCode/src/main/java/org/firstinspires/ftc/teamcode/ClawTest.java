@@ -8,12 +8,12 @@ public class ClawTest extends BaseAuto {
     public void runOpMode() {
         super.runOpMode();
         robot.arm.wrist.setPosition(0.5);
-        waitWrist(0.5);
+        sleep(1000);
         openClaw();
         robot.arm.wrist.setPosition(0);
-        waitWrist(0);
+        sleep(1000);
         closeClaw();
         robot.arm.wrist.setPosition(1);
-        waitWrist(1);
+        sleep(2000);
     }
 }
