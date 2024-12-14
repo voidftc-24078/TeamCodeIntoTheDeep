@@ -13,6 +13,7 @@ public class ClawTest extends BaseAuto {
         robot.arm.wrist.setPosition(0);
         sleep(1000);
         closeClaw();
+        sleep(500);
         robot.arm.wrist.setPosition(1);
         sleep(2000);
     }

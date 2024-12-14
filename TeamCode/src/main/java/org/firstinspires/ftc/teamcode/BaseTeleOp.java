@@ -41,6 +41,8 @@ public class BaseTeleOp extends LinearOpMode {
         time.reset();
         telemetry.addLine("initializing robot...");
         robot.init();
+        robot.arm.slide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        robot.arm.slide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         //robot.arm.slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //robot.arm.pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //telemetry.addLine("waiting for opencv...");
@@ -106,11 +108,8 @@ public class BaseTeleOp extends LinearOpMode {
         robot.arm.slide.setTargetPosition((int) (distance * encoderResolution));
 
         robot.arm.slide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        for(double i=0;i<power;i=i+0.1){
-           robot.arm.slide.setPower(i);
-           sleep(10);
-        }
-        //robot.arm.slide.setPower(power);
+
+        robot.arm.slide.setPower(power);
 
     }
     public void movePivot(double distance,double power) {
