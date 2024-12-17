@@ -9,7 +9,7 @@ public class TeleopITD extends BaseTeleOp{
         double pivotDistance=0;
         double slidePosition=0;
         final double pivotSensitivity = 0.002;
-        final double slideSensitivity = 0.001;
+        final double slideSensitivity = 0.01;
         final double SLIDE_MAX = 5.5;
         super.runOpMode();
         while (opModeIsActive()) {

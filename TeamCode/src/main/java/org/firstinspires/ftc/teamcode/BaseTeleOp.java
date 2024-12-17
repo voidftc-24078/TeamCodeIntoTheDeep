@@ -41,8 +41,8 @@ public class BaseTeleOp extends LinearOpMode {
         time.reset();
         telemetry.addLine("initializing robot...");
         robot.init();
-        robot.arm.slide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        robot.arm.slide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //robot.arm.slide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //robot.arm.slide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         //robot.arm.slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //robot.arm.pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //telemetry.addLine("waiting for opencv...");
