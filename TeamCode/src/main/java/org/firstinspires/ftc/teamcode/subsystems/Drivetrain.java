@@ -1,23 +1,23 @@
-package org.firstinspires.ftc.teamcode.hardware;
+package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Jeffery;
 //import com.qualcomm.robotcore.util.Range;
 
 //import org.firstinspires.ftc.robotcore.external.Telemetry;
-public class Drivetrain {
+public class Drivetrain extends SubsystemBase {
     // create drivetrain speed variables and initialize them to null
     public DcMotorEx fl = null;
     public DcMotorEx fr = null;
     public DcMotorEx bl = null;
     public DcMotorEx br = null;
 
-    private Hardware hardware;
+    private Jeffery hardware;
 
     private Telemetry.Item motorPowerTelemetry = null;
     private Telemetry.Item turningTelemetry = null;
@@ -25,7 +25,7 @@ public class Drivetrain {
 
     private static final double VELOCITY_MULTIPLIER = 2400;
 
-    public Drivetrain(Hardware hw) { hardware = hw; }
+    public Drivetrain(Jeffery hw) { hardware = hw; }
 
     public void init() {
         // get hardware mapping for each motor

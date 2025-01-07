@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import android.annotation.SuppressLint;
 
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -12,7 +11,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 //import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.JavaUtil;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
 @Disabled
 @TeleOp(name="DO NOT USE!!! TELEOP BASE LIBRARY !!!!")
@@ -20,7 +18,7 @@ public class BaseTeleOp extends LinearOpMode {
     public static double CLAW_OPEN_POSITION=0.55;
     public static double CLAW_CLOSE_POSITION=0.54;
     private ElapsedTime runtime = new ElapsedTime();
-    Hardware robot = new Hardware(this);
+    Jeffery robot = new Jeffery(this);
     ElapsedTime time = new ElapsedTime();
 
     Telemetry.Item status;
@@ -28,8 +26,6 @@ public class BaseTeleOp extends LinearOpMode {
     private Telemetry.Item teleopEncoderLog = null;
 
     public static final double DRIVE_SPEED = 1900;
-
-    public static final double encoderResolution = 1425.1;
 
     public double armDoEncode = 0;
 

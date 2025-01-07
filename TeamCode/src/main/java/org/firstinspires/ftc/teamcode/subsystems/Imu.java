@@ -1,23 +1,25 @@
-package org.firstinspires.ftc.teamcode.hardware;
+package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.Jeffery;
 
 /**
  * This file contains a class to interface with the IMU.
  */
 
-public class Imu {
-    private Hardware hardware;
+public class Imu extends SubsystemBase {
+    private Jeffery hardware;
     private Telemetry.Item headingTelemetry = null;
     private IMU imu = null;
 
     double heading = 0;
 
-    public Imu(Hardware hw) {
+    public Imu(Jeffery hw) {
         hardware = hw;
     }
 

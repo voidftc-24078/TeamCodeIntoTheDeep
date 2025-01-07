@@ -10,7 +10,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 //import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.hardware.Hardware;
 
 @Disabled
 @Autonomous(name="DO NOT USE!!! AUTO BASE LIBRARY !!!!")
@@ -18,7 +17,7 @@ public class BaseAuto extends LinearOpMode {
     public static double CLAW_OPEN_POSITION=0.55;
     public static double CLAW_CLOSE_POSITION=0.52;
     private ElapsedTime runtime = new ElapsedTime();
-    Hardware robot = new Hardware(this);
+    Jeffery robot = new Jeffery(this);
     ElapsedTime time = new ElapsedTime();
 
     Telemetry.Item status;
@@ -96,32 +95,6 @@ public class BaseAuto extends LinearOpMode {
         str = String.format("[%.2f s]:", time.seconds()) + str;
         System.out.println("!!!!! AUTO LOG: !!!!!: " + str);
         robot.log.add(str);
-    }
-    
-    public void moveSlide(double distance,double power) {
-        robot.arm.slide.setTargetPosition((int) (distance * encoderResolution));
-
-        robot.arm.slide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        for(double i=0;i<power;i=i+0.1){
-           robot.arm.slide.setPower(i);
-           sleep(10);
-        }
-        //robot.arm.slide.setPower(power);
-
-    }
-    public void movePivot(double distance,double power) {
-        robot.arm.pivot.setTargetPosition((int) (distance * encoderResolution));
-
-        robot.arm.pivot.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-        robot.arm.pivot.setPower(power);
-
-    }
-    public void waitPivot() {
-        while(robot.arm.pivot.isBusy());
-    }
-    public void waitSlide() {
-        while(robot.arm.slide.isBusy());
     }
 
     public void debug(String message){
