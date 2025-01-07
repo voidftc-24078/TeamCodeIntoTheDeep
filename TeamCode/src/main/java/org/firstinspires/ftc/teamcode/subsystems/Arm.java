@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
+import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -29,6 +32,15 @@ public class Arm extends SubsystemBase {
         claw=Claw;
         encoderResolution=EncoderResolution;
     }
+
+    @Config
+    public static class PIDCoeff {
+        public static double p = 0.0;
+        public static double i = 0.0;
+        public static double d = 0.0;
+    }
+
+    PIDController pid = new PIDController(PIDCoeff.p,PIDCoeff.i,PIDCoeff.d);
 
     public void init() {
         slide.setPower(0);
