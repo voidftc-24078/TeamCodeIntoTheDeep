@@ -19,13 +19,14 @@ public class Imu extends SubsystemBase {
 
     double heading = 0;
 
-    public Imu(Jeffery hw) {
-        hardware = hw;
+    public Imu(
+            IMU IMU
+    ) {
+        imu=IMU;
     }
 
     public void init()    {
         headingTelemetry = hardware.telemetry.addData("LAST IMU Heading (Deg)", 0);
-        imu = hardware.hwMap.get(IMU.class, "imu");
         // TODO: check if these are actually correct
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
         RevHubOrientationOnRobot.UsbFacingDirection  usbDirection  = RevHubOrientationOnRobot.UsbFacingDirection.UP;

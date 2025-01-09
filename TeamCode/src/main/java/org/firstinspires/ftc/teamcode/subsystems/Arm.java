@@ -12,6 +12,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Jeffery;
 
 public class Arm extends SubsystemBase {
+    public static double CLAW_OPEN_POSITION=0.55;
+    public static double CLAW_CLOSE_POSITION=0.54;
     // create arm object and initialize it.
     public DcMotorEx slide;
     public DcMotorEx pivot;
@@ -78,5 +80,11 @@ public class Arm extends SubsystemBase {
     }
     public void waitSlide() {
         while(slide.isBusy());
+    }
+    public void closeClaw() {
+        claw.setPosition(CLAW_CLOSE_POSITION);
+    }
+    public void openClaw() {
+        claw.setPosition(CLAW_OPEN_POSITION);
     }
 }

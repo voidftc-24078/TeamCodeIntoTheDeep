@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import android.annotation.SuppressLint;
 
+import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -15,8 +16,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 @Disabled
 @TeleOp(name="DO NOT USE!!! TELEOP BASE LIBRARY !!!!")
 public class BaseTeleOp extends LinearOpMode {
-    public static double CLAW_OPEN_POSITION=0.55;
-    public static double CLAW_CLOSE_POSITION=0.54;
     private ElapsedTime runtime = new ElapsedTime();
     Jeffery robot = new Jeffery(this);
     ElapsedTime time = new ElapsedTime();
@@ -29,8 +28,12 @@ public class BaseTeleOp extends LinearOpMode {
 
     public double armDoEncode = 0;
 
+    CommandScheduler commandScheduler;
+
     @Override
     public void runOpMode() {
+        CommandScheduler.getInstance().reset();
+        commandScheduler = CommandScheduler.getInstance();
         telemetry.addData("<h2>BaseTeleOp</h2>", "initializing");
         telemetry.addLine("resetting time...");
         robot.autonomous = true;
@@ -99,29 +102,6 @@ public class BaseTeleOp extends LinearOpMode {
         System.out.println("!!!!! TELEOP LOG: !!!!!: " + str);
         robot.log.add(str);
     }
-    
-    public void moveSlide(double distance,double power) {
-        robot.arm.slide.setTargetPosition((int) (distance * encoderResolution));
-
-        robot.arm.slide.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-        robot.arm.slide.setPower(power);
-
-    }
-    public void movePivot(double distance,double power) {
-        robot.arm.pivot.setTargetPosition((int) (distance * encoderResolution));
-
-        robot.arm.pivot.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
-        robot.arm.pivot.setPower(power);
-
-    }
-    public void waitPivot() {
-        while(robot.arm.pivot.isBusy());
-    }
-    public void waitSlide() {
-        while(robot.arm.slide.isBusy());
-    }
 
     public void debug(String message){
         super.telemetry.addLine(message);
@@ -134,12 +114,5 @@ public class BaseTeleOp extends LinearOpMode {
         robot.drivetrain.fr.setPower((y + x + rx) / denominator);
         robot.drivetrain.bl.setPower(((y + x) - rx) / denominator);
         robot.drivetrain.br.setPower(((y - x) + rx) / denominator);
-    }
-
-    public void closeClaw() {
-        robot.arm.claw.setPosition(CLAW_CLOSE_POSITION);
-    }
-    public void openClaw() {
-        robot.arm.claw.setPosition(CLAW_OPEN_POSITION);
     }
 }

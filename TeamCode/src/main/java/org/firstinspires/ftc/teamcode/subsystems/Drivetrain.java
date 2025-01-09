@@ -11,49 +11,37 @@ import org.firstinspires.ftc.teamcode.Jeffery;
 
 //import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class Drivetrain extends SubsystemBase {
-    // create drivetrain speed variables and initialize them to null
-    public DcMotorEx fl = null;
-    public DcMotorEx fr = null;
-    public DcMotorEx bl = null;
-    public DcMotorEx br = null;
+    public DcMotorEx fl;
+    public DcMotorEx fr;
+    public DcMotorEx bl;
+    public DcMotorEx br;
 
-    private Jeffery hardware;
+    private Double encoderResolution;
+    private Telemetry.Item telemetry = null;
 
-    private Telemetry.Item motorPowerTelemetry = null;
-    private Telemetry.Item turningTelemetry = null;
-    private Telemetry.Item driveInputTelemetry = null;
+    private Imu imu;
+
+    public Drivetrain(
+            DcMotorEx Fl,
+            DcMotorEx Fr,
+            DcMotorEx Bl,
+            DcMotorEx Br,
+            Double EncoderResolution,
+            Telemetry.Item Telemetry,
+            Imu Imu
+    ) {
+        fl=Fl;
+        fr=Fr;
+        bl=Bl;
+        br=Br;
+        encoderResolution=EncoderResolution;
+        telemetry=Telemetry;
+        imu=Imu;
+    }
 
     private static final double VELOCITY_MULTIPLIER = 2400;
 
-    public Drivetrain(Jeffery hw) { hardware = hw; }
-
     public void init() {
-        // get hardware mapping for each motor
-        fl = hardware.hwMap.get(DcMotorEx.class, "fl");
-        fr = hardware.hwMap.get(DcMotorEx.class, "fr");
-        bl = hardware.hwMap.get(DcMotorEx.class, "bl");
-        br = hardware.hwMap.get(DcMotorEx.class, "br");
-
-        // make sure that the front-left motor is running in reverse,
-        // as that's what makes it work.
-        fl.setDirection(DcMotor.Direction.REVERSE);
-        fr.setDirection(DcMotor.Direction.FORWARD);
-        bl.setDirection(DcMotor.Direction.FORWARD);
-        br.setDirection(DcMotor.Direction.REVERSE);
-
-        // by default, the robot will run using encoders.
-        // this can be disabled with the "disableEncoders" class
-        fl.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        fr.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        bl.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        br.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-// can u see this
-        // default settings for motor zero power
-        // the motors will brake when speed is set to 0.
-        bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        fl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        fr.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         //fl.setVelocityPIDFCoefficients(10, 3, 0, 15);
         //fr.setVelocityPIDFCoefficients(10, 3, 0, 15);
@@ -65,19 +53,9 @@ public class Drivetrain extends SubsystemBase {
         //bl.setPositionPIDFCoefficients(10);
         //br.setPositionPIDFCoefficients(10);
 
-        if (!hardware.autonomous) {
-            driveInputTelemetry = hardware.telemetry.addData("Drive inputs (F/T/S)", "Unknown");
-            motorPowerTelemetry = hardware.telemetry.addData("Set wheel vl. (FL/FR/BL/BR)", "Unknown");
-            motorPowerTelemetry.setRetained(true);
-            driveInputTelemetry.setRetained(true);
-        } else {
-            turningTelemetry = hardware.telemetry.addData("Wheel turning", "Unknown").setRetained(true);
-            turningTelemetry.setRetained(true);
-        }
-
     }
     public void drive(double forward, double turn, double side) {
-        driveInputTelemetry.setValue("%.2f %.2f %.2f", forward, turn, side);
+        telemetry.setValue("%.2f %.2f %.2f", forward, turn, side);
         double frontLeftPower  = forward + side + turn;
         double frontRightPower = forward - side - turn;
         double backLeftPower   = forward - side + turn;
@@ -102,7 +80,7 @@ public class Drivetrain extends SubsystemBase {
 
     public void setDriveVelocity(double frontLeftVelocity, double frontRightVelocity, double backLeftVelocity,
                                  double backRightVelocity) {
-        motorPowerTelemetry.setValue("%.2f %.2f %.2f %.2f", frontLeftVelocity, frontRightVelocity, backLeftVelocity, backRightVelocity);
+        telemetry.setValue("%.2f %.2f %.2f %.2f", frontLeftVelocity, frontRightVelocity, backLeftVelocity, backRightVelocity);
         fl.setPower(frontLeftVelocity);
         fr.setPower(frontRightVelocity);
         bl.setPower(backLeftVelocity);
@@ -178,7 +156,7 @@ public class Drivetrain extends SubsystemBase {
 
     // Returns FALSE to END. Returns TRUE to CONTINUE.
     public boolean autoTurnToHeading(double wanted) {
-        double heading = Math.toDegrees(hardware.imu.getHeading());
+        double heading = Math.toDegrees(imu.getHeading());
         double error = wanted - heading;
         if (error < -180) {
             error = error + 360;
@@ -198,8 +176,7 @@ public class Drivetrain extends SubsystemBase {
             br.setVelocity(0);
             return false;
         }
-        turningTelemetry.setValue("%.2f %.2f %.2f %.2f", velocity, error, heading, fl.getVelocity());
-        hardware.telemetry.update();
+        telemetry.setValue("%.2f %.2f %.2f %.2f", velocity, error, heading, fl.getVelocity());
         return true;
     }
 }
