@@ -1,19 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.button.Button;
 import com.arcrobotics.ftclib.command.button.GamepadButton;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp(name="TeleopITD")
 public class TeleopITD extends BaseOpMode {
-    Button pivotDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
-    Button pivotUp = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
-    Button toggleClaw = new GamepadButton(driver, GamepadKeys.Button.X);
-    Button togglePivot = new GamepadButton(driver, GamepadKeys.Button.A);
-    Button toggleSlide = new GamepadButton(driver, GamepadKeys.Button.B);
 
     @Config
     public static class Tuning {
@@ -25,6 +23,13 @@ public class TeleopITD extends BaseOpMode {
 
     @Override
     public void initialize() {
+        Button pivotDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
+        Button pivotUp = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
+        Button toggleClaw = new GamepadButton(driver, GamepadKeys.Button.X);
+        Button togglePivot = new GamepadButton(driver, GamepadKeys.Button.A);
+        Button toggleSlide = new GamepadButton(driver, GamepadKeys.Button.B);
+        robot=new Jeffery(this);
+        robot.init();
         double pivotDistance = 0;
         double slidePosition = 0;
         final double pivotSensitivity = 0.002;
@@ -80,6 +85,6 @@ public class TeleopITD extends BaseOpMode {
 //        }
     @Override
     public void periodic() {
-        drive(-gamepad1.left_stick_x * 1.1, -gamepad1.left_stick_y, gamepad1.right_stick_x * 0.7);
+        drive(-driver.getLeftX() * 1.1, -driver.getLeftY(), driver.getRightX() * 0.7);
     }
 }

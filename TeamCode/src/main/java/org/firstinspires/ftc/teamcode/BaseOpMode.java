@@ -1,15 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 
-//import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.JavaUtil;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -17,21 +16,11 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 @TeleOp(name="DO NOT USE!!! TELEOP BASE LIBRARY !!!!")
 public class BaseOpMode extends OpMode {
     private ElapsedTime runtime = new ElapsedTime();
-    Jeffery robot = new Jeffery(this);
+    Jeffery robot;
     ElapsedTime time = new ElapsedTime();
 
-    Telemetry.Item status;
-
-    private Telemetry.Item teleopEncoderLog = null;
-
-    public static final double DRIVE_SPEED = 1900;
-
-    public double armDoEncode = 0;
-
     CommandScheduler commandScheduler;
-    public Telemetry telemetry;
-
-    public GamepadEx driver = new GamepadEx(gamepad1);
+    public GamepadEx driver;
 
     public void initialize() {
 
@@ -39,13 +28,14 @@ public class BaseOpMode extends OpMode {
 
     @Override
     public void init() {
+        driver = new GamepadEx(gamepad1);
+
         CommandScheduler.getInstance().reset();
         commandScheduler = CommandScheduler.getInstance();
+
         this.telemetry = new MultipleTelemetry(FtcDashboard.getInstance().getTelemetry(), telemetry);
+
         time.reset();
-        robot.init();
-        telemetry.addLine("READY");
-        telemetry.update();
         initialize();
     }
 
@@ -62,11 +52,6 @@ public class BaseOpMode extends OpMode {
 //        System.out.println("!!!!! TELEOP LOG: !!!!!: " + str);
 //        robot.log.add(str);
 //    }
-
-    public void debug(String message){
-        super.telemetry.addLine(message);
-        super.telemetry.update();
-    }
 
     public void drive(double x,double y,double rx) {
         double denominator = JavaUtil.maxOfList(JavaUtil.createListWith(JavaUtil.sumOfList(JavaUtil.createListWith(Math.abs(y), Math.abs(x), Math.abs(rx))), 1));

@@ -13,20 +13,22 @@ import org.firstinspires.ftc.teamcode.Jeffery;
  */
 
 public class Imu extends SubsystemBase {
-    private Jeffery hardware;
-    private Telemetry.Item headingTelemetry = null;
-    private IMU imu = null;
+    private Telemetry telemetry;
+    private Telemetry.Item headingTelemetry;
+    private IMU imu;
 
     double heading = 0;
 
     public Imu(
-            IMU IMU
+            IMU IMU,
+            Telemetry Telemetry
     ) {
         imu=IMU;
+        telemetry=Telemetry;
     }
 
     public void init()    {
-        headingTelemetry = hardware.telemetry.addData("LAST IMU Heading (Deg)", 0);
+        headingTelemetry = telemetry.addData("LAST IMU Heading (Deg)", 0);
         // TODO: check if these are actually correct
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
         RevHubOrientationOnRobot.UsbFacingDirection  usbDirection  = RevHubOrientationOnRobot.UsbFacingDirection.UP;

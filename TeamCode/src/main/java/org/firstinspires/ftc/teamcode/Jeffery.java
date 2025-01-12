@@ -36,16 +36,15 @@ public class Jeffery {
     public DcMotorEx bl;
     public DcMotorEx br;
 
+    public Arm arm;
     public Drivetrain drivetrain;
     public Imu imu;
-    public Arm arm;
 
     public IMU IMU;
 
     public void init() {
         telemetry = opMode.telemetry;
         telemetry.setMsTransmissionInterval(100);
-        Telemetry.Log log = telemetry.log();
         hwMap = opMode.hardwareMap;
 
         slide = hwMap.get(DcMotorEx.class, "slide");
@@ -80,10 +79,10 @@ public class Jeffery {
 
         // by default, the robot will run using encoders.
         // this can be disabled with the "disableEncoders" class
-        fl.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        fr.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        bl.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        br.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        fl.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        fr.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        bl.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        br.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 // can u see this
         // default settings for motor zero power
         // the motors will brake when speed is set to 0.
@@ -95,7 +94,7 @@ public class Jeffery {
         IMU = hwMap.get(IMU.class, "imu");
 
         arm = new Arm(slide,pivot,wrist,claw,encoderResolution);
-        imu = new Imu(IMU);
+        imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
 
         arm.init();
