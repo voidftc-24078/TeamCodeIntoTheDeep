@@ -7,11 +7,7 @@ import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Jeffery;
 
 public class Arm extends SubsystemBase {
     public static double CLAW_OPEN_POSITION=0.55;
@@ -40,21 +36,21 @@ public class Arm extends SubsystemBase {
 
     // TODO: tune
     @Config
-    public static class SlidePIDCoeff {
+    public static class SlideTuning {
         public static double p = 0.0;
         public static double i = 0.0;
         public static double d = 0.0;
     }
 
     @Config
-    public static class PivotPIDCoeff {
+    public static class PivotTuning {
         public static double p = 0.0;
         public static double i = 0.0;
         public static double d = 0.0;
     }
 
-    PIDController slidePid = new PIDController(SlidePIDCoeff.p,SlidePIDCoeff.i,SlidePIDCoeff.d);
-    PIDController pivotPid = new PIDController(PivotPIDCoeff.p,PivotPIDCoeff.i,PivotPIDCoeff.d);
+    public PIDController slidePid = new PIDController(SlideTuning.p, SlideTuning.i, SlideTuning.d);
+    public PIDController pivotPid = new PIDController(PivotTuning.p, PivotTuning.i, PivotTuning.d);
 
     public void init() {
         slide.setPower(0);

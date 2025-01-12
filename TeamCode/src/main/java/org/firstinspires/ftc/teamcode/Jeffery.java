@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.hardware.lynx.LynxModule;
-//import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -28,7 +26,6 @@ public class Jeffery {
     }
 
     public boolean autonomous = false;
-    public Telemetry.Log log;
     public DcMotorEx slide;
     public DcMotorEx pivot;
     public Servo wrist;
@@ -48,7 +45,7 @@ public class Jeffery {
     public void init() {
         telemetry = opMode.telemetry;
         telemetry.setMsTransmissionInterval(100);
-        log = telemetry.log();
+        Telemetry.Log log = telemetry.log();
         hwMap = opMode.hardwareMap;
 
         slide = hwMap.get(DcMotorEx.class, "slide");
@@ -100,6 +97,10 @@ public class Jeffery {
         arm = new Arm(slide,pivot,wrist,claw,encoderResolution);
         imu = new Imu(IMU);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
+
+        arm.init();
+        imu.init();
+        drivetrain.init();
     }
 
 }
