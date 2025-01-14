@@ -18,14 +18,6 @@ import org.firstinspires.ftc.teamcode.states.WristState;
 @TeleOp(name="TeleopITD")
 public class TeleopITD extends BaseOpMode {
 
-    @Config
-    public static class Tuning {
-        public static double pivotDownPosition = 0.0;
-        public static double pivotUpPosition = 0.0;
-        public static double slideOutPosition = 20.8;
-        public static double slideInPosition = 0.0;
-    }
-
     @Override
     public void initialize() {
         Button pivotDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
@@ -69,10 +61,7 @@ public class TeleopITD extends BaseOpMode {
             robot.grip.setWrist(WristState.UP);
         }));
         bButton.whenPressed(new InstantCommand(() -> {
-            robot.grip.setWrist(WristState.INTAKE);
-        }));
-        yButton.whenPressed(new InstantCommand(()->{
-            robot.grip.setWrist(WristState.DEPOSIT);
+            robot.grip.setWrist(WristState.DOWN);
         }));
         commandScheduler.schedule(new RepeatCommand(slideAdjustCommand));
 //

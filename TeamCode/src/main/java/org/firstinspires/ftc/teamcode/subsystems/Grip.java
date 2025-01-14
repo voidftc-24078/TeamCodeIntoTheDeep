@@ -38,11 +38,8 @@ public class Grip extends SubsystemBase {
             case UP:
                 wristServo.setPosition(GripTuning.wristUpPosition);
                 break;
-            case DEPOSIT:
-                wristServo.setPosition(GripTuning.wristDepositPosition);
-                break;
-            case INTAKE:
-                wristServo.setPosition(GripTuning.wristIntakePosition);
+            case DOWN:
+                wristServo.setPosition(GripTuning.wristDownPosition);
                 break;
         }
     }
