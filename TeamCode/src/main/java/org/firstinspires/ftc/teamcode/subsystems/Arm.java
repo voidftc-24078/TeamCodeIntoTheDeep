@@ -9,11 +9,12 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.tuning.ArmTuning;
+import org.firstinspires.ftc.teamcode.tuning.ArmTuning.*;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Arm extends SubsystemBase {
-    public static double CLAW_OPEN_POSITION=0.55;
-    public static double CLAW_CLOSE_POSITION=0.54;
+
     // create arm object and initialize it.
     public DcMotorEx slide;
     public DcMotorEx pivot;
@@ -22,27 +23,20 @@ public class Arm extends SubsystemBase {
     private Telemetry telemetry;
 
     double spoolDiameter = 1.50394; // 3421-0014-0060 diameter [in]
-    private Double encoderResolution;
     public Arm (
             DcMotorEx Slide,
             DcMotorEx Pivot,
-            Servo Wrist,
-            Servo Claw,
-            Double EncoderResolution,
             Telemetry Telemetry
     ) {
         slide=Slide;
         pivot=Pivot;
-        wrist=Wrist;
-        claw=Claw;
-        encoderResolution=EncoderResolution;
         telemetry=Telemetry;
     }
 
     // TODO: tune
     @Config
     public static class SlideTuning {
-        public static double p = 0.0;
+        public static double p = 0.8;
         public static double i = 0.0;
         public static double d = 0.0;
     }
@@ -94,25 +88,19 @@ public class Arm extends SubsystemBase {
     }
 
     public void adjustPivot(double change) {
-        pivotSetpoint+=change;
+       if (pivotSetpoint+change <= ArmTuning.pivotUpPosition && pivotSetpoint+change >= ArmTuning.pivotDownPosition){
+           pivotSetpoint+=change;
+       } else {
+           telemetry.addLine("can't move pivot any further :P");
+       }
     }
 
     public void adjustSlide(double change) {
-        slideSetpoint+=change;
-    }
-
-    /**
-     * Close the claw
-     */
-    public void closeClaw() {
-        claw.setPosition(CLAW_CLOSE_POSITION);
-    }
-
-    /**
-     * Open the claw
-     */
-    public void openClaw() {
-        claw.setPosition(CLAW_OPEN_POSITION);
+       if (slideSetpoint+change <= ArmTuning.slideOutPosition && slideSetpoint+change >= ArmTuning.slideInPosition){
+           slideSetpoint+=change;
+       } else {
+           telemetry.addLine("can't move slide any further :P");
+       }
     }
     
     @Override

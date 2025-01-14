@@ -3,17 +3,16 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Arm;
+import org.firstinspires.ftc.teamcode.subsystems.Grip;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Imu;
 
-import java.util.List;
 public class Jeffery {
     OpMode opMode;
     public Telemetry telemetry;
@@ -26,19 +25,21 @@ public class Jeffery {
     }
 
     public boolean autonomous = false;
-    public DcMotorEx slide;
-    public DcMotorEx pivot;
-    public Servo wrist;
-    public Servo claw;
+    public DcMotorEx slideMotor;
+    public DcMotorEx pivotMotor;
+    public Servo wristServo;
+    public Servo clawServo;
 
     public DcMotorEx fl;
     public DcMotorEx fr;
     public DcMotorEx bl;
     public DcMotorEx br;
 
+    // Subsystems
     public Arm arm;
     public Drivetrain drivetrain;
     public Imu imu;
+    public Grip grip;
 
     public IMU IMU;
 
@@ -47,22 +48,22 @@ public class Jeffery {
         telemetry.setMsTransmissionInterval(100);
         hwMap = opMode.hardwareMap;
 
-        slide = hwMap.get(DcMotorEx.class, "slide");
-        pivot = hwMap.get(DcMotorEx.class, "pivot");
-        wrist = hwMap.get(Servo .class, "wrist");
-        claw = hwMap.get(Servo.class, "claw");
+        slideMotor = hwMap.get(DcMotorEx.class, "slide");
+        pivotMotor = hwMap.get(DcMotorEx.class, "pivot");
+        wristServo = hwMap.get(Servo .class, "wrist");
+        clawServo = hwMap.get(Servo.class, "claw");
 
-        slide.setDirection(DcMotor.Direction.REVERSE);
-        pivot.setDirection(DcMotor.Direction.REVERSE);
+        slideMotor.setDirection(DcMotor.Direction.REVERSE);
+        pivotMotor.setDirection(DcMotor.Direction.REVERSE);
         // default  the runmode to RUN_USING_ENCODER for now, Hardware can define otherwise
         //slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         //pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        slide.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        pivot.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        slide.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        pivot.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        slide.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        pivot.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        slideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        pivotMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        slideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        pivotMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        slideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        pivotMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // get hardware mapping for each motor
         fl = hwMap.get(DcMotorEx.class, "fl");
@@ -93,9 +94,10 @@ public class Jeffery {
 
         IMU = hwMap.get(IMU.class, "imu");
 
-        arm = new Arm(slide,pivot,wrist,claw,encoderResolution,opMode.telemetry);
+        arm = new Arm(slideMotor, pivotMotor,opMode.telemetry);
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
+        grip = new Grip(clawServo,wristServo,telemetry);
 
         arm.init();
         imu.init();

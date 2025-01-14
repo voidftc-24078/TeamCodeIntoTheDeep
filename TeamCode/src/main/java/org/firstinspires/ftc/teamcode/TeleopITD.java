@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.RepeatCommand;
 import com.arcrobotics.ftclib.command.button.Button;
@@ -12,6 +13,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.arcrobotics.ftclib.command.CommandBase;
 
+import org.firstinspires.ftc.teamcode.states.WristState;
+
 @TeleOp(name="TeleopITD")
 public class TeleopITD extends BaseOpMode {
 
@@ -19,7 +22,7 @@ public class TeleopITD extends BaseOpMode {
     public static class Tuning {
         public static double pivotDownPosition = 0.0;
         public static double pivotUpPosition = 0.0;
-        public static double slideOutPosition = 0.0;
+        public static double slideOutPosition = 20.8;
         public static double slideInPosition = 0.0;
     }
 
@@ -28,8 +31,9 @@ public class TeleopITD extends BaseOpMode {
         Button pivotDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
         Button pivotUp = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
         Button toggleClaw = new GamepadButton(driver, GamepadKeys.Button.X);
-        Button togglePivot = new GamepadButton(driver, GamepadKeys.Button.A);
-        Button toggleSlide = new GamepadButton(driver, GamepadKeys.Button.B);
+        Button aButton = new GamepadButton(driver, GamepadKeys.Button.A);
+        Button bButton = new GamepadButton(driver, GamepadKeys.Button.B);
+        Button yButton = new GamepadButton(driver, GamepadKeys.Button.Y);
         robot=new Jeffery(this);
         robot.init();
         double pivotDistance = 0;
@@ -37,29 +41,49 @@ public class TeleopITD extends BaseOpMode {
         final double pivotSensitivity = 0.002;
         final double slideSensitivity = 0.01;
         final double SLIDE_MAX = 5.5;
-        togglePivot.whenPressed(new InstantCommand(() -> {
-            if(robot.arm.pivotPid.getSetPoint() == Tuning.pivotUpPosition) {
-                robot.arm.movePivot(Tuning.pivotDownPosition);
-            } else {
-                robot.arm.movePivot(Tuning.pivotUpPosition);
-            }
-        }));
-        toggleSlide.whenPressed(new InstantCommand(() -> {
-            if(robot.arm.slidePid.getSetPoint() == Tuning.slideInPosition) {
-                robot.arm.moveSlide(Tuning.slideOutPosition);
-            } else {
-                robot.arm.moveSlide(Tuning.slideInPosition);
-            }
-        }));
+//        togglePivot.whenPressed(new InstantCommand(() -> {
+//            if(robot.arm.pivotPid.getSetPoint() == Tuning.pivotUpPosition) {
+//                robot.arm.movePivot(Tuning.pivotDownPosition);
+//            } else {
+//                robot.arm.movePivot(Tuning.pivotUpPosition);
+//            }
+//        }));
+//        toggleSlide.whenPressed(new InstantCommand(() -> {
+//            if(robot.arm.slidePid.getSetPoint() == Tuning.slideInPosition) {
+//                robot.arm.moveSlide(Tuning.slideOutPosition);
+//            } else {
+//                robot.arm.moveSlide(Tuning.slideInPosition);
+//            }
+//        }));
         pivotUp.whenHeld(new RepeatCommand(new InstantCommand(() -> {
             robot.arm.adjustPivot(pivotAdjustSpeed);
         })));
         pivotDown.whenHeld(new RepeatCommand(new InstantCommand(() -> {
             robot.arm.adjustPivot(-pivotAdjustSpeed);
         })));
-//        commandScheduler.schedule(new RepeatCommand(new InstantCommand(() -> {
+        Command slideAdjustCommand = new SlideAdjustCommand();
+        toggleClaw.toggleWhenActive(new InstantCommand(()->{
+            robot.grip.toggleClaw();
+        }));
+        aButton.whenPressed(new InstantCommand(() -> {
+            robot.grip.setWrist(WristState.UP);
+        }));
+        bButton.whenPressed(new InstantCommand(() -> {
+            robot.grip.setWrist(WristState.INTAKE);
+        }));
+        yButton.whenPressed(new InstantCommand(()->{
+            robot.grip.setWrist(WristState.DEPOSIT);
+        }));
+        commandScheduler.schedule(new RepeatCommand(slideAdjustCommand));
 //
 //        })));
+    }
+    public class SlideAdjustCommand extends InstantCommand {
+        @Override
+        public void initialize(){
+            double vector = driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
+            robot.arm.adjustSlide(vector*slideAdjustSpeed);
+        }
     }
 
     //        while (opModeIsActive()) {
