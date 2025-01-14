@@ -4,11 +4,13 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.RepeatCommand;
 import com.arcrobotics.ftclib.command.button.Button;
 import com.arcrobotics.ftclib.command.button.GamepadButton;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.arcrobotics.ftclib.command.CommandBase;
 
 @TeleOp(name="TeleopITD")
 public class TeleopITD extends BaseOpMode {
@@ -49,6 +51,15 @@ public class TeleopITD extends BaseOpMode {
                 robot.arm.moveSlide(Tuning.slideInPosition);
             }
         }));
+        pivotUp.whenHeld(new RepeatCommand(new InstantCommand(() -> {
+            robot.arm.adjustPivot(pivotAdjustSpeed);
+        })));
+        pivotDown.whenHeld(new RepeatCommand(new InstantCommand(() -> {
+            robot.arm.adjustPivot(-pivotAdjustSpeed);
+        })));
+//        commandScheduler.schedule(new RepeatCommand(new InstantCommand(() -> {
+//
+//        })));
     }
 
     //        while (opModeIsActive()) {
@@ -85,6 +96,6 @@ public class TeleopITD extends BaseOpMode {
 //        }
     @Override
     public void periodic() {
-        drive(-driver.getLeftX() * 1.1, -driver.getLeftY(), driver.getRightX() * 0.7);
+        drive(-driver.getLeftX()*2, driver.getLeftY(), driver.getRightX() * 0.7);
     }
 }

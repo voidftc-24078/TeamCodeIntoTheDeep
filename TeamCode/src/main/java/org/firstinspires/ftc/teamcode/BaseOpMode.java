@@ -15,6 +15,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 @Disabled
 @TeleOp(name="DO NOT USE!!! TELEOP BASE LIBRARY !!!!")
 public class BaseOpMode extends OpMode {
+    public static double pivotAdjustSpeed = 0.1;
     private ElapsedTime runtime = new ElapsedTime();
     Jeffery robot;
     ElapsedTime time = new ElapsedTime();

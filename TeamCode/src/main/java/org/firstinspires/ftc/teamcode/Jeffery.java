@@ -93,7 +93,7 @@ public class Jeffery {
 
         IMU = hwMap.get(IMU.class, "imu");
 
-        arm = new Arm(slide,pivot,wrist,claw,encoderResolution);
+        arm = new Arm(slide,pivot,wrist,claw,encoderResolution,opMode.telemetry);
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
 
