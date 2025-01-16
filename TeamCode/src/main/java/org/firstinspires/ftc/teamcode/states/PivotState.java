@@ -1,5 +1,5 @@
 package org.firstinspires.ftc.teamcode.states;
 
 public enum PivotState {
-    DEPOSITBACK, DEPOSITFRONT
+    DEPOSITBACK, DEPOSITFRONT, DOWN
 }

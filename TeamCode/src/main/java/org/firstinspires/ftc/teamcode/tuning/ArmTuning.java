@@ -8,4 +8,14 @@ public class ArmTuning {
     public static double pivotUpPosition = 110.0;
     public static double slideOutPosition = 19.8;
     public static double slideInPosition = 0.0;
+
+    public static double slideHighBasketPosition = slideOutPosition;
+    public static double slideLowBasketPosition = 0.0;
+    public static double slideHighChamberPosition = 0.0;
+    public static double slideLowChamberPosition = 0.0;
+    public static double pivotDepositBackPosition = 98.0;
+    public static double pivotDepositFrontPosition = 88.6;
+
+    public static double pivotTolerance = 1.0;
+    public static double slideTolerance = 0.5;
 }

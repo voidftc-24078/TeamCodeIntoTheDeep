@@ -9,8 +9,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.states.PivotState;
+import org.firstinspires.ftc.teamcode.states.SlideState;
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning;
-import org.firstinspires.ftc.teamcode.tuning.ArmTuning.*;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Arm extends SubsystemBase {
@@ -21,6 +22,9 @@ public class Arm extends SubsystemBase {
     public Servo wrist;
     public Servo claw;
     private Telemetry telemetry;
+
+    public boolean slideIsFinished = true;
+    public boolean pivotIsFinished = true;
 
     double spoolDiameter = 1.50394; // 3421-0014-0060 diameter [in]
     public Arm (
@@ -35,21 +39,21 @@ public class Arm extends SubsystemBase {
 
     // TODO: tune
     @Config
-    public static class SlideTuning {
+    public static class SlidePidCoefficients {
         public static double p = 0.8;
         public static double i = 0.0;
         public static double d = 0.0;
     }
 
     @Config
-    public static class PivotTuning {
+    public static class PivotPidCoefficients {
         public static double p = 0.08;
         public static double i = 0.0;
         public static double d = 0.0;
     }
 
-    public PIDController slidePid = new PIDController(SlideTuning.p, SlideTuning.i, SlideTuning.d);
-    public PIDController pivotPid = new PIDController(PivotTuning.p, PivotTuning.i, PivotTuning.d);
+    public PIDController slidePid = new PIDController(SlidePidCoefficients.p, SlidePidCoefficients.i, SlidePidCoefficients.d);
+    public PIDController pivotPid = new PIDController(PivotPidCoefficients.p, PivotPidCoefficients.i, PivotPidCoefficients.d);
 
     public double pivotSetpoint = 0.0;
     public double slideSetpoint = 0.0;
@@ -67,6 +71,40 @@ public class Arm extends SubsystemBase {
         // Stop all motion;
         slide.setVelocity(0);
         pivot.setVelocity(0);
+    }
+
+    public void setPivot(PivotState state) {
+        switch (state) {
+            case DOWN:
+                pivotSetpoint = ArmTuning.pivotDownPosition;
+                break;
+            case DEPOSITBACK:
+                pivotSetpoint = ArmTuning.pivotDepositBackPosition;
+                break;
+            case DEPOSITFRONT:
+                pivotSetpoint = ArmTuning.pivotDepositFrontPosition;
+                break;
+        }
+    }
+
+    public void setSlide(SlideState state) {
+        switch (state) {
+            case IN:
+                slideSetpoint = ArmTuning.slideInPosition;
+                break;
+            case LOWBASKET:
+                slideSetpoint = ArmTuning.slideLowBasketPosition;
+                break;
+            case HIGHBASKET:
+                slideSetpoint = ArmTuning.slideHighBasketPosition;
+                break;
+            case LOWCHAMBER:
+                slideSetpoint = ArmTuning.slideLowChamberPosition;
+                break;
+            case HIGHCHAMBER:
+                slideSetpoint = ArmTuning.slideHighChamberPosition;
+                break;
+        }
     }
 
     /**
@@ -114,6 +152,10 @@ public class Arm extends SubsystemBase {
         // get pivot position in degrees; also multiplying by 5 because 100:20 (5:1) ratio on the pivot gearbox.
         double pivotPosition = ((pivotTicks/2786.2)/5.0)*360.0; // [degrees]
         pivot.setPower(pivotPid.calculate(pivotPosition,pivotSetpoint));
+
+        pivotIsFinished = Math.abs(pivotPid.getPositionError()) <= ArmTuning.pivotTolerance;
+        slideIsFinished = Math.abs(slidePid.getPositionError()) <= ArmTuning.slideTolerance;
+
         telemetry.addData("pivot setpoint", pivotSetpoint);
         telemetry.addData("slide setpoint", slideSetpoint);
         telemetry.addData("slide ticks", slideTicks);

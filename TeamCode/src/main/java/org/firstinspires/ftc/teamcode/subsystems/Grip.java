@@ -18,11 +18,15 @@ public class Grip extends SubsystemBase {
         telemetry=Telemetry;
     }
 
+    ClawState clawState;
+    WristState wristState;
+
     public void init(){
 
     }
 
     public void setClaw(ClawState state){
+        clawState=state;
         switch (state) {
             case OPEN:
                 clawServo.setPosition(GripTuning.clawOpenPosition);
@@ -34,6 +38,7 @@ public class Grip extends SubsystemBase {
     }
 
     public void setWrist(WristState state){
+        wristState=state;
         switch (state) {
             case UP:
                 wristServo.setPosition(GripTuning.wristUpPosition);
@@ -45,10 +50,10 @@ public class Grip extends SubsystemBase {
     }
 
     public void toggleClaw() {
-        if(clawServo.getPosition()==GripTuning.clawClosePosition) {
-            clawServo.setPosition(GripTuning.clawOpenPosition);
+        if(clawState==ClawState.CLOSED) {
+            setClaw(ClawState.OPEN);
         } else {
-            clawServo.setPosition(GripTuning.clawClosePosition);
+            setClaw(ClawState.CLOSED);
         }
     }
 
@@ -66,5 +71,11 @@ public class Grip extends SubsystemBase {
 
     public void adjustClaw(double change){
         clawServo.setPosition(clawServo.getPosition()+change);
+    }
+
+    @Override
+    public void periodic() {
+        telemetry.addData("claw state",clawState);
+        telemetry.addData("wrist state", wristState);
     }
 }
