@@ -92,9 +92,14 @@ public class TeleopITD extends BaseOpMode {
                         robot.grip.setWrist(WristState.DOWN);
                     }),
                     new InstantCommand(() -> {
-                        robot.arm.setPivot(PivotState.DOWN);
+                        robot.arm.setPivot(PivotState.HORIZONTAL);
                         robot.arm.setSlide(SlideState.IN);
-        })));
+                    }),
+                    new WaitUntilCommand(() -> robot.arm.slideIsFinished),
+                    new InstantCommand(()->{
+                        robot.arm.setPivot(PivotState.DOWN);
+                    })
+        ));
         commandScheduler.schedule(new RepeatCommand(slideAdjustCommand));
 
 //

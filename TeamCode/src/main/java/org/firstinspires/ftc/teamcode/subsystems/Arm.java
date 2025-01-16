@@ -84,6 +84,12 @@ public class Arm extends SubsystemBase {
             case DEPOSITFRONT:
                 pivotSetpoint = ArmTuning.pivotDepositFrontPosition;
                 break;
+            case MIDDLE:
+                pivotSetpoint = ArmTuning.pivotMiddlePosition;
+                break;
+            case HORIZONTAL:
+                pivotSetpoint = ArmTuning.pivotHorizontalPosition;
+                break;
         }
     }
 
