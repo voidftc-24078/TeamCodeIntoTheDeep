@@ -41,34 +41,24 @@ public class TeleopITD extends BaseOpMode {
         final double pivotSensitivity = 0.002;
         final double slideSensitivity = 0.01;
         final double SLIDE_MAX = 5.5;
-//        togglePivot.whenPressed(new InstantCommand(() -> {
-//            if(robot.arm.pivotPid.getSetPoint() == Tuning.pivotUpPosition) {
-//                robot.arm.movePivot(Tuning.pivotDownPosition);
-//            } else {
-//                robot.arm.movePivot(Tuning.pivotUpPosition);
-//            }
-//        }));
-//        toggleSlide.whenPressed(new InstantCommand(() -> {
-//            if(robot.arm.slidePid.getSetPoint() == Tuning.slideInPosition) {
-//                robot.arm.moveSlide(Tuning.slideOutPosition);
-//            } else {
-//                robot.arm.moveSlide(Tuning.slideInPosition);
-//            }
-//        }));
-        aButton.whenPressed(new InstantCommand(() -> {
-            robot.grip.setWrist(WristState.UP);
-        }));
-        bButton.whenPressed(new InstantCommand(() -> {
-            robot.grip.setWrist(WristState.DOWN);
-        }));
+        Command slideAdjustCommand = new SlideAdjustCommand();
+        Command initCommand = new InitCommand();
+        commandScheduler.schedule(initCommand);
+        aButton.toggleWhenActive(
+            new InstantCommand(() -> {
+                robot.grip.setWrist(WristState.UP);
+            }),
+            new InstantCommand(()->{
+                robot.grip.setWrist(WristState.DOWN);
+            })
+        );
         dpadUp.whenHeld(new RepeatCommand(new InstantCommand(() -> {
             robot.arm.adjustPivot(pivotAdjustSpeed);
         })));
         dpadDown.whenHeld(new RepeatCommand(new InstantCommand(() -> {
             robot.arm.adjustPivot(-pivotAdjustSpeed);
         })));
-        Command slideAdjustCommand = new SlideAdjustCommand();
-        xButton.toggleWhenActive(new InstantCommand(()->{
+        rb.toggleWhenActive(new InstantCommand(()->{
             robot.grip.toggleClaw();
         }));
         lb.toggleWhenActive(
@@ -86,8 +76,9 @@ public class TeleopITD extends BaseOpMode {
                 // go down
                 new SequentialCommandGroup(
                     new InstantCommand(() -> {
-                        robot.grip.setClaw(ClawState.OPEN);
+                        robot.grip.setClaw(ClawState.CLOSED);
                     }),
+                    //new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
                     new InstantCommand(() -> {
                         robot.grip.setWrist(WristState.DOWN);
                     }),
@@ -100,16 +91,36 @@ public class TeleopITD extends BaseOpMode {
                         robot.arm.setPivot(PivotState.DOWN);
                     })
         ));
+        xButton.whenPressed(
+                new InstantCommand(() -> {
+                    robot.arm.setPivot(PivotState.HORIZONTAL);
+                    robot.arm.setSlide(SlideState.SUBMERSIBLE);
+//                    robot.grip.setClaw(ClawState.OPEN);
+                    robot.grip.setWrist(WristState.DOWN);
+                })
+        );
+        yButton.whenPressed(initCommand);
         commandScheduler.schedule(new RepeatCommand(slideAdjustCommand));
 
 //
 //        })));
     }
+
     public class SlideAdjustCommand extends InstantCommand {
         @Override
         public void initialize(){
             double vector = driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
             robot.arm.adjustSlide(vector*slideAdjustSpeed);
+        }
+    }
+
+    public class InitCommand extends InstantCommand {
+        @Override
+        public void initialize(){
+            robot.arm.setPivot(PivotState.DOWN);
+            robot.arm.setSlide(SlideState.IN);
+            robot.grip.setWrist(WristState.DOWN);
+            robot.grip.setClaw(ClawState.OPEN);
         }
     }
 

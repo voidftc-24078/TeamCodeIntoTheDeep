@@ -15,6 +15,7 @@ public class ArmTuning {
     public static double slideLowBasketPosition = 0.0;
     public static double slideHighChamberPosition = 0.0;
     public static double slideLowChamberPosition = 0.0;
+    public static double slideSubmersiblePosition = 0.0;
     public static double pivotDepositBackPosition = 98.0;
     public static double pivotDepositFrontPosition = 88.6;
     public static double pivotMiddlePosition = 90.0;

@@ -21,6 +21,14 @@ public class Grip extends SubsystemBase {
     ClawState clawState;
     WristState wristState;
 
+    double elapsedTime;
+
+    double estimatedTime;
+
+    double lastClawPosition;
+
+    long startTime;
+
     public void init(){
 
     }
@@ -58,11 +66,19 @@ public class Grip extends SubsystemBase {
     }
 
     public void moveClaw(double position) {
+        lastClawPosition = clawServo.getPosition();
+        startTime = System.currentTimeMillis();
         clawServo.setPosition(position);
     }
 
     public void moveWrist(double position) {
         wristServo.setPosition(position);
+    }
+
+    public boolean hasClawFinished() {
+        elapsedTime = System.currentTimeMillis() - startTime;
+        estimatedTime = Math.abs(lastClawPosition - clawServo.getPosition())*GripTuning.estimatedServoSpeed;
+        return elapsedTime >= estimatedTime;
     }
 
     public void adjustWrist(double change){
@@ -77,5 +93,10 @@ public class Grip extends SubsystemBase {
     public void periodic() {
         telemetry.addData("claw state",clawState);
         telemetry.addData("wrist state", wristState);
+
+        telemetry.addData("claw elapsed time",elapsedTime);
+        telemetry.addData("claw estimated time", estimatedTime);
+        telemetry.addData("last claw position", lastClawPosition);
+        telemetry.addData("current claw position", clawServo.getPosition());
     }
 }

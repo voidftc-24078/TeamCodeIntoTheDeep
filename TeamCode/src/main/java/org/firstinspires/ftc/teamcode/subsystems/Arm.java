@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static org.firstinspires.ftc.teamcode.states.SlideState.SUBMERSIBLE;
 import static java.lang.Math.PI;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -110,6 +111,9 @@ public class Arm extends SubsystemBase {
             case HIGHCHAMBER:
                 slideSetpoint = ArmTuning.slideHighChamberPosition;
                 break;
+            case SUBMERSIBLE:
+                slideSetpoint = ArmTuning.slideSubmersiblePosition;
+                break;
         }
     }
 
@@ -168,5 +172,7 @@ public class Arm extends SubsystemBase {
         telemetry.addData("slide position", slidePosition);
         telemetry.addData("pivot ticks", pivotTicks);
         telemetry.addData("pivot position", pivotPosition);
+        telemetry.addData("pivotIsFinished", pivotIsFinished);
+        telemetry.addData("slideIsFinished", slideIsFinished);
     }
 }
