@@ -19,7 +19,7 @@ public class ArmTuning {
     public static double pivotDepositBackPosition = 98.0;
     public static double pivotDepositFrontPosition = 88.6;
     public static double pivotMiddlePosition = 90.0;
-    public static double pivotHorizontalPosition = 19.2;
+    public static double pivotHorizontalPosition = 20.0;
 
     public static double pivotTolerance = 1.0;
     public static double slideTolerance = 0.5;

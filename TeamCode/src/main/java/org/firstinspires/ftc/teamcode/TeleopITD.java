@@ -34,6 +34,7 @@ public class TeleopITD extends BaseOpMode {
         Button yButton = new GamepadButton(driver, GamepadKeys.Button.Y);
         Button rb = new GamepadButton(driver, GamepadKeys.Button.RIGHT_BUMPER);
         Button lb = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
+        Button select = new GamepadButton(driver, GamepadKeys.Button.BACK);
         robot=new Jeffery(this);
         robot.init();
         double pivotDistance = 0;
@@ -76,19 +77,21 @@ public class TeleopITD extends BaseOpMode {
                 // go down
                 new SequentialCommandGroup(
                     new InstantCommand(() -> {
-                        robot.grip.setClaw(ClawState.CLOSED);
+                        robot.grip.setClaw(ClawState.OPEN);
                     }),
-                    //new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
+                    new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
                     new InstantCommand(() -> {
                         robot.grip.setWrist(WristState.DOWN);
                     }),
+                    new WaitUntilCommand(()-> robot.grip.hasWristFinished()),
                     new InstantCommand(() -> {
+                        robot.grip.setClaw(ClawState.CLOSED);
                         robot.arm.setPivot(PivotState.MIDDLE);
                         robot.arm.setSlide(SlideState.IN);
                     }),
                     new WaitUntilCommand(() -> robot.arm.slideIsFinished),
                     new InstantCommand(()->{
-                        robot.arm.setPivot(PivotState.DOWN);
+                        robot.arm.setPivot(PivotState.HORIZONTAL);
                     })
         ));
         xButton.whenPressed(
@@ -100,6 +103,10 @@ public class TeleopITD extends BaseOpMode {
                 })
         );
         yButton.whenPressed(initCommand);
+        select.whenPressed(new InstantCommand(()->
+        {
+            robot.arm.setPivot(PivotState.DOWN);
+        }));
         commandScheduler.schedule(new RepeatCommand(slideAdjustCommand));
 
 //

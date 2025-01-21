@@ -8,5 +8,8 @@ public class GripTuning {
     public static double clawClosePosition=0.0;
     public static double wristDownPosition=0.465;
     public static double wristUpPosition=0.0;
-    public static double estimatedServoSpeed=8.0; //3.33; // [ms/deg]
+    // seconds
+    public static long wristSpeed=1;
+    // ms
+    public static long clawSpeed=600;
 }

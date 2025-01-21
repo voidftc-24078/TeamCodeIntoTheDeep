@@ -1,12 +1,15 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.arcrobotics.ftclib.command.SubsystemBase;
+import com.arcrobotics.ftclib.util.Timing;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.WristState;
 import org.firstinspires.ftc.teamcode.tuning.GripTuning;
+
+import java.util.concurrent.TimeUnit;
 
 public class Grip extends SubsystemBase {
     Servo clawServo;
@@ -20,39 +23,38 @@ public class Grip extends SubsystemBase {
 
     ClawState clawState;
     WristState wristState;
-
-    double elapsedTime;
-
-    double estimatedTime;
-
-    double lastClawPosition;
-
-    long startTime;
-
+    Timing.Timer clawTimer = new Timing.Timer(GripTuning.clawSpeed, TimeUnit.MILLISECONDS);
+    Timing.Timer wristTimer = new Timing.Timer(GripTuning.wristSpeed);
     public void init(){
 
     }
 
     public void setClaw(ClawState state){
+        if(clawState==state) {
+            return;
+        }
         clawState=state;
         switch (state) {
             case OPEN:
-                clawServo.setPosition(GripTuning.clawOpenPosition);
+                moveClaw(GripTuning.clawOpenPosition);
                 break;
             case CLOSED:
-                clawServo.setPosition(GripTuning.clawClosePosition);
+                moveClaw(GripTuning.clawClosePosition);
                 break;
         }
     }
 
     public void setWrist(WristState state){
+        if(wristState==state) {
+            return;
+        }
         wristState=state;
         switch (state) {
             case UP:
-                wristServo.setPosition(GripTuning.wristUpPosition);
+                moveWrist(GripTuning.wristUpPosition);
                 break;
             case DOWN:
-                wristServo.setPosition(GripTuning.wristDownPosition);
+                moveWrist(GripTuning.wristDownPosition);
                 break;
         }
     }
@@ -66,37 +68,27 @@ public class Grip extends SubsystemBase {
     }
 
     public void moveClaw(double position) {
-        lastClawPosition = clawServo.getPosition();
-        startTime = System.currentTimeMillis();
+        clawTimer.start();
         clawServo.setPosition(position);
     }
 
     public void moveWrist(double position) {
+        wristTimer.start();
         wristServo.setPosition(position);
     }
 
-    public boolean hasClawFinished() {
-        elapsedTime = System.currentTimeMillis() - startTime;
-        estimatedTime = Math.abs(lastClawPosition - clawServo.getPosition())*GripTuning.estimatedServoSpeed;
-        return elapsedTime >= estimatedTime;
-    }
-
     public void adjustWrist(double change){
-        wristServo.setPosition(wristServo.getPosition()+change);
+        moveWrist(wristServo.getPosition()+change);
     }
-
-    public void adjustClaw(double change){
-        clawServo.setPosition(clawServo.getPosition()+change);
+    public boolean hasClawFinished(){
+        return clawTimer.done();
     }
-
+    public boolean hasWristFinished(){
+        return wristTimer.done();
+    }
     @Override
     public void periodic() {
         telemetry.addData("claw state",clawState);
         telemetry.addData("wrist state", wristState);
-
-        telemetry.addData("claw elapsed time",elapsedTime);
-        telemetry.addData("claw estimated time", estimatedTime);
-        telemetry.addData("last claw position", lastClawPosition);
-        telemetry.addData("current claw position", clawServo.getPosition());
     }
 }
