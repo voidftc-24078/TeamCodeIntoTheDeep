@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static org.firstinspires.ftc.teamcode.states.SlideState.SUBMERSIBLE;
 import static java.lang.Math.PI;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -12,10 +11,27 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.SlideState;
-import org.firstinspires.ftc.teamcode.tuning.ArmTuning;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+@Config
 public class Arm extends SubsystemBase {
+    public static double pivotDownPosition = 0.0;
+    public static double pivotUpPosition = 110.0;
+    public static double slideOutPosition = 19.8;
+    public static double slideInPosition = 0.0;
+
+    public static double slideHighBasketPosition = slideOutPosition;
+    public static double slideLowBasketPosition = 0.0;
+    public static double slideHighChamberPosition = 0.0;
+    public static double slideLowChamberPosition = 0.0;
+    public static double slideSubmersiblePosition = 0.0;
+    public static double pivotDepositBackPosition = 98.0;
+    public static double pivotDepositFrontPosition = 88.6;
+    public static double pivotMiddlePosition = 90.0;
+    public static double pivotHorizontalPosition = 20.0;
+
+    public static double pivotTolerance = 1.0;
+    public static double slideTolerance = 0.5;
 
     // create arm object and initialize it.
     public DcMotorEx slide;
@@ -68,28 +84,22 @@ public class Arm extends SubsystemBase {
         pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    public void autoStopTheMotors() {
-        // Stop all motion;
-        slide.setVelocity(0);
-        pivot.setVelocity(0);
-    }
-
     public void setPivot(PivotState state) {
         switch (state) {
             case DOWN:
-                pivotSetpoint = ArmTuning.pivotDownPosition;
+                pivotSetpoint = pivotDownPosition;
                 break;
             case DEPOSITBACK:
-                pivotSetpoint = ArmTuning.pivotDepositBackPosition;
+                pivotSetpoint = pivotDepositBackPosition;
                 break;
             case DEPOSITFRONT:
-                pivotSetpoint = ArmTuning.pivotDepositFrontPosition;
+                pivotSetpoint = pivotDepositFrontPosition;
                 break;
             case MIDDLE:
-                pivotSetpoint = ArmTuning.pivotMiddlePosition;
+                pivotSetpoint = pivotMiddlePosition;
                 break;
             case HORIZONTAL:
-                pivotSetpoint = ArmTuning.pivotHorizontalPosition;
+                pivotSetpoint = pivotHorizontalPosition;
                 break;
         }
     }
@@ -97,22 +107,22 @@ public class Arm extends SubsystemBase {
     public void setSlide(SlideState state) {
         switch (state) {
             case IN:
-                slideSetpoint = ArmTuning.slideInPosition;
+                slideSetpoint = slideInPosition;
                 break;
             case LOWBASKET:
-                slideSetpoint = ArmTuning.slideLowBasketPosition;
+                slideSetpoint = slideLowBasketPosition;
                 break;
             case HIGHBASKET:
-                slideSetpoint = ArmTuning.slideHighBasketPosition;
+                slideSetpoint = slideHighBasketPosition;
                 break;
             case LOWCHAMBER:
-                slideSetpoint = ArmTuning.slideLowChamberPosition;
+                slideSetpoint = slideLowChamberPosition;
                 break;
             case HIGHCHAMBER:
-                slideSetpoint = ArmTuning.slideHighChamberPosition;
+                slideSetpoint = slideHighChamberPosition;
                 break;
             case SUBMERSIBLE:
-                slideSetpoint = ArmTuning.slideSubmersiblePosition;
+                slideSetpoint = slideSubmersiblePosition;
                 break;
         }
     }
@@ -136,7 +146,7 @@ public class Arm extends SubsystemBase {
     }
 
     public void adjustPivot(double change) {
-       if (pivotSetpoint+change <= ArmTuning.pivotUpPosition && pivotSetpoint+change >= ArmTuning.pivotDownPosition){
+       if (pivotSetpoint+change <= pivotUpPosition && pivotSetpoint+change >= pivotDownPosition){
            pivotSetpoint+=change;
        } else {
            telemetry.addLine("can't move pivot any further :P");
@@ -144,7 +154,7 @@ public class Arm extends SubsystemBase {
     }
 
     public void adjustSlide(double change) {
-       if (slideSetpoint+change <= ArmTuning.slideOutPosition && slideSetpoint+change >= ArmTuning.slideInPosition){
+       if (slideSetpoint+change <= slideOutPosition && slideSetpoint+change >= slideInPosition){
            slideSetpoint+=change;
        } else {
            telemetry.addLine("can't move slide any further :P");
@@ -163,8 +173,8 @@ public class Arm extends SubsystemBase {
         double pivotPosition = ((pivotTicks/2786.2)/5.0)*360.0; // [degrees]
         pivot.setPower(pivotPid.calculate(pivotPosition,pivotSetpoint));
 
-        pivotIsFinished = Math.abs(pivotPid.getPositionError()) <= ArmTuning.pivotTolerance;
-        slideIsFinished = Math.abs(slidePid.getPositionError()) <= ArmTuning.slideTolerance;
+        pivotIsFinished = Math.abs(pivotPid.getPositionError()) <= pivotTolerance;
+        slideIsFinished = Math.abs(slidePid.getPositionError()) <= slideTolerance;
 
         telemetry.addData("pivot setpoint", pivotSetpoint);
         telemetry.addData("slide setpoint", slideSetpoint);

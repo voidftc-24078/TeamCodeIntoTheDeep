@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.CommandScheduler;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
@@ -13,9 +14,12 @@ import org.firstinspires.ftc.robotcore.external.JavaUtil;
 import org.firstinspires.ftc.teamcode.Jeffery;
 
 @Disabled
+@Config
 public class BaseOpMode extends OpMode {
     public static double pivotAdjustSpeed = 0.2;
     public static double slideAdjustSpeed = 0.05;
+    public static double hangAdjustSpeed = 0.01;
+    public static double turnSpeed = 1.0;
     private ElapsedTime runtime = new ElapsedTime();
     Jeffery robot;
     ElapsedTime time = new ElapsedTime();

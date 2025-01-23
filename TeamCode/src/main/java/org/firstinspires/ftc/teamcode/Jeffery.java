@@ -14,6 +14,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Arm;
 import org.firstinspires.ftc.teamcode.subsystems.Grip;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.Hang;
 import org.firstinspires.ftc.teamcode.subsystems.Imu;
 import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.util.Encoder;
@@ -45,12 +46,15 @@ public class Jeffery {
 
     private List<DcMotorEx> motors;
 
+    public DcMotorEx leftLift, rightLift;
+
     // Subsystems
     public Arm arm;
     public Drivetrain drivetrain;
     public Imu imu;
     public Grip grip;
     public Odometry odometry;
+    public Hang hang;
 
     public IMU IMU;
 
@@ -83,6 +87,9 @@ public class Jeffery {
         bl = hwMap.get(DcMotorEx.class, "bl");
         br = hwMap.get(DcMotorEx.class, "br");
 
+        leftLift = hwMap.get(DcMotorEx.class, "leftLift");
+        rightLift = hwMap.get(DcMotorEx.class, "rightLift");
+
         // stuff from rr
         LynxModuleUtil.ensureMinimumFirmwareVersion(hwMap);
 
@@ -113,7 +120,7 @@ public class Jeffery {
         // Odometry
         xodo_l = new Encoder(br);
         xodo_r = new Encoder(fl);
-        yodo = new Encoder(hwMap.get(DcMotorEx.class, "yodo")); // todo: move to control hub
+        yodo = new Encoder(bl);
 
         yodo.setDirection(Encoder.Direction.REVERSE);
 
@@ -126,11 +133,13 @@ public class Jeffery {
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
         grip = new Grip(clawServo,wristServo,telemetry);
         odometry = new Odometry(hwMap,fl,fr,bl,br,batteryVoltageSensor, xodo_l, xodo_r,yodo);
+        hang = new Hang(leftLift, rightLift, telemetry);
 
         // Init Subsystems
         arm.init();
         imu.init();
         drivetrain.init();
+        hang.init();
     }
 
 }

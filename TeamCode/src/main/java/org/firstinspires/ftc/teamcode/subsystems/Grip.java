@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.arcrobotics.ftclib.util.Timing;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -7,11 +8,21 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.WristState;
-import org.firstinspires.ftc.teamcode.tuning.GripTuning;
 
 import java.util.concurrent.TimeUnit;
 
+@Config
 public class Grip extends SubsystemBase {
+
+    public static double clawOpenPosition=0.2;
+    public static double clawClosePosition=0.0;
+    public static double wristDownPosition=0.465;
+    public static double wristUpPosition=0.0;
+    // seconds
+    public static long wristSpeed=1;
+    // ms
+    public static long clawSpeed=600;
+    
     Servo clawServo;
     Servo wristServo;
     Telemetry telemetry;
@@ -23,8 +34,8 @@ public class Grip extends SubsystemBase {
 
     ClawState clawState;
     WristState wristState;
-    Timing.Timer clawTimer = new Timing.Timer(GripTuning.clawSpeed, TimeUnit.MILLISECONDS);
-    Timing.Timer wristTimer = new Timing.Timer(GripTuning.wristSpeed);
+    Timing.Timer clawTimer = new Timing.Timer(clawSpeed, TimeUnit.MILLISECONDS);
+    Timing.Timer wristTimer = new Timing.Timer(wristSpeed);
     public void init(){
 
     }
@@ -36,10 +47,10 @@ public class Grip extends SubsystemBase {
         clawState=state;
         switch (state) {
             case OPEN:
-                moveClaw(GripTuning.clawOpenPosition);
+                moveClaw(clawOpenPosition);
                 break;
             case CLOSED:
-                moveClaw(GripTuning.clawClosePosition);
+                moveClaw(clawClosePosition);
                 break;
         }
     }
@@ -51,10 +62,10 @@ public class Grip extends SubsystemBase {
         wristState=state;
         switch (state) {
             case UP:
-                moveWrist(GripTuning.wristUpPosition);
+                moveWrist(wristUpPosition);
                 break;
             case DOWN:
-                moveWrist(GripTuning.wristDownPosition);
+                moveWrist(wristDownPosition);
                 break;
         }
     }
