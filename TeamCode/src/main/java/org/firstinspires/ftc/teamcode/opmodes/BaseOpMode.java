@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
@@ -10,10 +10,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.JavaUtil;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Jeffery;
 
 @Disabled
-@TeleOp(name="DO NOT USE!!! TELEOP BASE LIBRARY !!!!")
 public class BaseOpMode extends OpMode {
     public static double pivotAdjustSpeed = 0.2;
     public static double slideAdjustSpeed = 0.05;
@@ -38,6 +37,10 @@ public class BaseOpMode extends OpMode {
         this.telemetry = new MultipleTelemetry(FtcDashboard.getInstance().getTelemetry(), telemetry);
 
         time.reset();
+
+        robot=new Jeffery(this);
+        robot.init();
+
         initialize();
     }
 
@@ -47,13 +50,6 @@ public class BaseOpMode extends OpMode {
         robot.drivetrain.bl.setPower(speed);
         robot.drivetrain.br.setPower(speed);
     }
-
-//    @SuppressLint("DefaultLocale")
-//    public void log(String str) {
-//        str = String.format("[%.2f s]:", time.seconds()) + str;
-//        System.out.println("!!!!! TELEOP LOG: !!!!!: " + str);
-//        robot.log.add(str);
-//    }
 
     public void drive(double x,double y,double rx) {
         double denominator = JavaUtil.maxOfList(JavaUtil.createListWith(JavaUtil.sumOfList(JavaUtil.createListWith(Math.abs(y), Math.abs(x), Math.abs(rx))), 1));
