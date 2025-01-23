@@ -1,17 +1,25 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.subsystems.Arm;
 import org.firstinspires.ftc.teamcode.subsystems.Grip;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Imu;
+import org.firstinspires.ftc.teamcode.subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.util.LynxModuleUtil;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class Jeffery {
     OpMode opMode;
@@ -35,13 +43,18 @@ public class Jeffery {
     public DcMotorEx bl;
     public DcMotorEx br;
 
+    private List<DcMotorEx> motors;
+
     // Subsystems
     public Arm arm;
     public Drivetrain drivetrain;
     public Imu imu;
     public Grip grip;
+    public Odometry odometry;
 
     public IMU IMU;
+
+    private VoltageSensor batteryVoltageSensor;
 
     public void init() {
         telemetry = opMode.telemetry;
@@ -71,26 +84,30 @@ public class Jeffery {
         bl = hwMap.get(DcMotorEx.class, "bl");
         br = hwMap.get(DcMotorEx.class, "br");
 
-        // make sure that the front-left motor is running in reverse,
-        // as that's what makes it work.
+        LynxModuleUtil.ensureMinimumFirmwareVersion(hwMap);
+
+        batteryVoltageSensor = hwMap.voltageSensor.iterator().next();
+
+        for (LynxModule module : hwMap.getAll(LynxModule.class)) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+
+        motors = Arrays.asList(fl, bl, br, fr);
+
         fl.setDirection(DcMotor.Direction.REVERSE);
         fr.setDirection(DcMotor.Direction.FORWARD);
         bl.setDirection(DcMotor.Direction.FORWARD);
         br.setDirection(DcMotor.Direction.REVERSE);
 
-        // by default, the robot will run using encoders.
-        // this can be disabled with the "disableEncoders" class
-        fl.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        fr.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        bl.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        br.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-// can u see this
-        // default settings for motor zero power
-        // the motors will brake when speed is set to 0.
-        bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        fl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        fr.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        for (DcMotorEx motor : motors) {
+            MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
+            motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
+            motor.setMotorType(motorConfigurationType);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            // default settings for motor zero power
+            // the motors will brake when speed is set to 0.
+            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        }
 
         IMU = hwMap.get(IMU.class, "imu");
 
@@ -98,6 +115,7 @@ public class Jeffery {
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
         grip = new Grip(clawServo,wristServo,telemetry);
+        odometry = new Odometry(hwMap,fl,fr,bl,br,batteryVoltageSensor);
 
         arm.init();
         imu.init();
