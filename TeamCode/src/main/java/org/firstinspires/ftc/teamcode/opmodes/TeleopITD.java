@@ -64,7 +64,7 @@ public class TeleopITD extends BaseOpMode {
     }
     @Override
     public void periodic() {
-        robot.odometry.setWeightedDrivePower(new Pose2d(driver.getLeftX(), driver.getLeftY(), Math.toRadians(driver.getRightX()*turnSpeed)));
+        robot.odometry.setWeightedDrivePower(new Pose2d(driver.getLeftY(), -driver.getLeftX(), Math.toRadians(driver.getRightX()*turnSpeed)));
 //        drive(-gamepad1.left_stick_x * 1.1, -gamepad1.left_stick_y, gamepad1.right_stick_x * 0.7);
     }
 }

@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.SlideState;
 import org.firstinspires.ftc.teamcode.states.WristState;
+import org.firstinspires.ftc.teamcode.subsystems.Arm;
 
 public class Commands {
     Jeffery robot;

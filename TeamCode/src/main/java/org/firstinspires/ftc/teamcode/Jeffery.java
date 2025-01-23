@@ -120,9 +120,7 @@ public class Jeffery {
         // Odometry
         xodo_l = new Encoder(br);
         xodo_r = new Encoder(fl);
-        yodo = new Encoder(bl);
-
-        yodo.setDirection(Encoder.Direction.REVERSE);
+        yodo = new Encoder(fr);
 
         // IMU
         IMU = hwMap.get(IMU.class, "imu");

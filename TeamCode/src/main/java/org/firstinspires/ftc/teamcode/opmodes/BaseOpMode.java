@@ -19,7 +19,7 @@ public class BaseOpMode extends OpMode {
     public static double pivotAdjustSpeed = 0.2;
     public static double slideAdjustSpeed = 0.05;
     public static double hangAdjustSpeed = 0.01;
-    public static double turnSpeed = 1.0;
+    public static double turnSpeed = 50.0;
     private ElapsedTime runtime = new ElapsedTime();
     Jeffery robot;
     ElapsedTime time = new ElapsedTime();
