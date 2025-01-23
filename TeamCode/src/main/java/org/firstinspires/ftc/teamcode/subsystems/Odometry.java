@@ -4,8 +4,6 @@ import static org.firstinspires.ftc.teamcode.drive.DriveConstants.MAX_ACCEL;
 import static org.firstinspires.ftc.teamcode.drive.DriveConstants.MAX_ANG_ACCEL;
 import static org.firstinspires.ftc.teamcode.drive.DriveConstants.MAX_ANG_VEL;
 import static org.firstinspires.ftc.teamcode.drive.DriveConstants.MAX_VEL;
-import static org.firstinspires.ftc.teamcode.drive.DriveConstants.MOTOR_VELO_PID;
-import static org.firstinspires.ftc.teamcode.drive.DriveConstants.RUN_USING_ENCODER;
 import static org.firstinspires.ftc.teamcode.drive.DriveConstants.TRACK_WIDTH;
 import static org.firstinspires.ftc.teamcode.drive.DriveConstants.encoderTicksToInches;
 import static org.firstinspires.ftc.teamcode.drive.DriveConstants.kA;
@@ -36,10 +34,12 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.teamcode.drive.Localizer;
 import org.firstinspires.ftc.teamcode.drive.StandardTrackingWheelLocalizer;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequenceBuilder;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequenceRunner;
+import org.firstinspires.ftc.teamcode.util.Encoder;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,6 +69,7 @@ public class Odometry extends MecanumDrive {
     private DcMotorEx fl, bl, br, fr;
     private List<DcMotorEx> motors;
 
+    private Encoder xodo_l, xodo_r, yodo;
     private IMU imu;
 
     private List<Integer> lastEncPositions = new ArrayList<>();
@@ -82,7 +83,10 @@ public class Odometry extends MecanumDrive {
             DcMotorEx frontRight,
             DcMotorEx backLeft,
             DcMotorEx backRight,
-            VoltageSensor voltageSensor
+            VoltageSensor voltageSensor,
+            Encoder XOdoL,
+            Encoder XOdoR,
+            Encoder YOdo
     ) {
         super(kV, kA, kStatic, TRACK_WIDTH, TRACK_WIDTH, LATERAL_MULTIPLIER);
 
@@ -90,29 +94,20 @@ public class Odometry extends MecanumDrive {
         fr=frontRight;
         bl=backLeft;
         br=backRight;
+        xodo_l =XOdoL;
+        xodo_r =XOdoR;
+        yodo=YOdo;
 
         batteryVoltageSensor=voltageSensor;
 
         follower = new HolonomicPIDVAFollower(TRANSLATIONAL_PID, TRANSLATIONAL_PID, HEADING_PID,
                 new Pose2d(0.5, 0.5, Math.toRadians(5.0)), 0.5);
 
-//        if (RUN_USING_ENCODER) {
-//            setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        }
-//
-//        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//
-//        if (RUN_USING_ENCODER && MOTOR_VELO_PID != null) {
-//            setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, MOTOR_VELO_PID);
-//        }
-
-        // TODO: reverse any motors using DcMotor.setDirection()
-
         List<Integer> lastTrackingEncPositions = new ArrayList<>();
         List<Integer> lastTrackingEncVels = new ArrayList<>();
 
         // TODO: if desired, use setLocalizer() to change the localization method
-        setLocalizer(new StandardTrackingWheelLocalizer(hardwareMap, lastTrackingEncPositions, lastTrackingEncVels));
+        setLocalizer(new Localizer(xodo_l, xodo_r, yodo, lastTrackingEncPositions, lastTrackingEncVels));
 
         trajectorySequenceRunner = new TrajectorySequenceRunner(
                 follower, HEADING_PID, batteryVoltageSensor,

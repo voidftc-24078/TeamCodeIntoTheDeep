@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Grip;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Imu;
 import org.firstinspires.ftc.teamcode.subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.util.Encoder;
 import org.firstinspires.ftc.teamcode.util.LynxModuleUtil;
 
 import java.util.Arrays;
@@ -38,10 +39,9 @@ public class Jeffery {
     public Servo wristServo;
     public Servo clawServo;
 
-    public DcMotorEx fl;
-    public DcMotorEx fr;
-    public DcMotorEx bl;
-    public DcMotorEx br;
+    public DcMotorEx fl, fr, bl, br;
+
+    private Encoder xodo_l, xodo_r, yodo;
 
     private List<DcMotorEx> motors;
 
@@ -61,6 +61,7 @@ public class Jeffery {
         telemetry.setMsTransmissionInterval(100);
         hwMap = opMode.hardwareMap;
 
+        // Arm
         slideMotor = hwMap.get(DcMotorEx.class, "slide");
         pivotMotor = hwMap.get(DcMotorEx.class, "pivot");
         wristServo = hwMap.get(Servo .class, "wrist");
@@ -68,9 +69,6 @@ public class Jeffery {
 
         slideMotor.setDirection(DcMotor.Direction.REVERSE);
         pivotMotor.setDirection(DcMotor.Direction.REVERSE);
-        // default  the runmode to RUN_USING_ENCODER for now, Hardware can define otherwise
-        //slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        //pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         slideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         pivotMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         slideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -78,12 +76,14 @@ public class Jeffery {
         slideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         pivotMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        // Drivetrain
         // get hardware mapping for each motor
         fl = hwMap.get(DcMotorEx.class, "fl");
         fr = hwMap.get(DcMotorEx.class, "fr");
         bl = hwMap.get(DcMotorEx.class, "bl");
         br = hwMap.get(DcMotorEx.class, "br");
 
+        // stuff from rr
         LynxModuleUtil.ensureMinimumFirmwareVersion(hwMap);
 
         batteryVoltageSensor = hwMap.voltageSensor.iterator().next();
@@ -94,6 +94,7 @@ public class Jeffery {
 
         motors = Arrays.asList(fl, bl, br, fr);
 
+        // reverse some of the motors..
         fl.setDirection(DcMotor.Direction.REVERSE);
         fr.setDirection(DcMotor.Direction.FORWARD);
         bl.setDirection(DcMotor.Direction.FORWARD);
@@ -109,14 +110,24 @@ public class Jeffery {
             motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
+        // Odometry
+        xodo_l = new Encoder(br);
+        xodo_r = new Encoder(fl);
+        yodo = new Encoder(hwMap.get(DcMotorEx.class, "yodo")); // todo: move to control hub
+
+        yodo.setDirection(Encoder.Direction.REVERSE);
+
+        // IMU
         IMU = hwMap.get(IMU.class, "imu");
 
+        // Subsystems
         arm = new Arm(slideMotor, pivotMotor,opMode.telemetry);
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
         grip = new Grip(clawServo,wristServo,telemetry);
-        odometry = new Odometry(hwMap,fl,fr,bl,br,batteryVoltageSensor);
+        odometry = new Odometry(hwMap,fl,fr,bl,br,batteryVoltageSensor, xodo_l, xodo_r,yodo);
 
+        // Init Subsystems
         arm.init();
         imu.init();
         drivetrain.init();
