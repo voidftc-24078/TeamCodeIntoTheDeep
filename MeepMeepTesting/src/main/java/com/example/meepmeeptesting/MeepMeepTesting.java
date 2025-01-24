@@ -57,6 +57,7 @@ public class MeepMeepTesting {
                 .lineToSplineHeading(inFrontOfFirstBlueSample)
                 // give to human player
                 .lineToSplineHeading(inFrontOfHumanPlayer)
+                .back(15)
                 // get specimen
                 .forward(15)
                 // hang specimen

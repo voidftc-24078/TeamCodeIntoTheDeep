@@ -114,6 +114,7 @@ public class AutoBlue extends BaseOpMode {
                 inFrontOfFirstBlueSample.getHeading()))
                 // give to human player
                 .lineToSplineHeading(inFrontOfHumanPlayer)
+                .back(15)
                 .build();
         getSpecimenFromHumanPlayer = robot.odometry.trajectoryBuilder(new Pose2d(
                 inFrontOfHumanPlayer.getX(),
