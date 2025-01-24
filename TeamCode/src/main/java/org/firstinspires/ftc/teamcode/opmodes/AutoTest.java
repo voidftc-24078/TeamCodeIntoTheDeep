@@ -12,7 +12,7 @@ public class AutoTest extends BaseOpMode {
     Trajectory traj;
     @Override
     public void initialize() {
-        robot.autonomous=true;
+        autonomous=true;
         traj = robot.odometry.trajectoryBuilder(new Pose2d())
                 .splineTo(new Vector2d(x,y), 0)
                 .build();

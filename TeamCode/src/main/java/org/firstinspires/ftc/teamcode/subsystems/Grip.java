@@ -18,6 +18,7 @@ public class Grip extends SubsystemBase {
     public static double clawClosePosition=0.0;
     public static double wristDownPosition=0.465;
     public static double wristUpPosition=0.0;
+    public static double wristDrivePosition=0.4;
     // seconds
     public static long wristSpeed=1;
     // ms
@@ -26,10 +27,12 @@ public class Grip extends SubsystemBase {
     Servo clawServo;
     Servo wristServo;
     Telemetry telemetry;
-    public Grip(Servo ClawServo, Servo WristServo, Telemetry Telemetry) {
+    Arm arm;
+    public Grip(Servo ClawServo, Servo WristServo, Telemetry Telemetry, Arm Arm) {
         clawServo=ClawServo;
         wristServo=WristServo;
         telemetry=Telemetry;
+        arm=Arm;
     }
 
     ClawState clawState;
@@ -59,15 +62,21 @@ public class Grip extends SubsystemBase {
         if(wristState==state) {
             return;
         }
-        wristState=state;
         switch (state) {
             case UP:
+                if (arm.pivotSetpoint<=Arm.pivotMiddlePosition) {
+                    return;
+                }
                 moveWrist(wristUpPosition);
                 break;
             case DOWN:
                 moveWrist(wristDownPosition);
                 break;
+            case DRIVE:
+                moveWrist(wristDrivePosition);
+                break;
         }
+        wristState=state;
     }
 
     public void toggleClaw() {

@@ -26,7 +26,7 @@ public class Arm extends SubsystemBase {
     public static double slideLowChamberPosition = 0.0;
     public static double slideSubmersiblePosition = 0.0;
     public static double slideSubmersibleMaxPosition = slideOutPosition-4.0;
-    public static double pivotDepositBackPosition = 98.0;
+    public static double pivotDepositBackPosition = 100.0;
     public static double pivotDepositFrontPosition = 88.6;
     public static double pivotMiddlePosition = 90.0;
     public static double pivotHorizontalPosition = 20.0;
@@ -55,7 +55,6 @@ public class Arm extends SubsystemBase {
         telemetry=Telemetry;
     }
 
-    // TODO: tune
     @Config
     public static class SlidePidCoefficients {
         public static double p = 0.8;
@@ -84,6 +83,7 @@ public class Arm extends SubsystemBase {
         slide.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pivot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
+
 
     public void setPivot(PivotState state) {
         switch (state) {
@@ -156,7 +156,7 @@ public class Arm extends SubsystemBase {
 
     public void adjustSlide(double change) {
        if (slideSetpoint+change <= slideOutPosition && slideSetpoint+change >= slideInPosition){
-           if (pivotSetpoint <= pivotHorizontalPosition && slideSetpoint+change >= slideSubmersibleMaxPosition) {
+           if (pivotSetpoint <= pivotMiddlePosition && slideSetpoint+change >= slideSubmersibleMaxPosition) {
                return;
            }
            slideSetpoint+=change;

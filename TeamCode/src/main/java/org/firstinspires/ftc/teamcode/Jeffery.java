@@ -4,6 +4,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -33,8 +34,6 @@ public class Jeffery {
     public Jeffery(OpMode opmode) {
         opMode = opmode;
     }
-
-    public boolean autonomous = false;
     public DcMotorEx slideMotor;
     public DcMotorEx pivotMotor;
     public Servo wristServo;
@@ -90,6 +89,15 @@ public class Jeffery {
         leftLift = hwMap.get(DcMotorEx.class, "leftLift");
         rightLift = hwMap.get(DcMotorEx.class, "rightLift");
 
+        leftLift.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightLift.setDirection(DcMotorSimple.Direction.REVERSE);
+        slideMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        pivotMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        slideMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        pivotMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        slideMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        pivotMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         // stuff from rr
         LynxModuleUtil.ensureMinimumFirmwareVersion(hwMap);
 
@@ -129,7 +137,7 @@ public class Jeffery {
         arm = new Arm(slideMotor, pivotMotor,opMode.telemetry);
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
-        grip = new Grip(clawServo,wristServo,telemetry);
+        grip = new Grip(clawServo,wristServo,telemetry,arm);
         odometry = new Odometry(hwMap,fl,fr,bl,br,batteryVoltageSensor, xodo_l, xodo_r,yodo);
         hang = new Hang(leftLift, rightLift, telemetry);
 
@@ -138,6 +146,10 @@ public class Jeffery {
         imu.init();
         drivetrain.init();
         hang.init();
+    }
+
+    public void loop() {
+        odometry.update();
     }
 
 }

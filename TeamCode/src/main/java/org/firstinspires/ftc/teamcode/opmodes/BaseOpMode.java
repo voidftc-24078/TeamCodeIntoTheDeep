@@ -12,6 +12,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.JavaUtil;
 import org.firstinspires.ftc.teamcode.Jeffery;
+import org.firstinspires.ftc.teamcode.states.Alliance;
+import org.firstinspires.ftc.teamcode.states.Side;
 
 @Disabled
 @Config
@@ -20,6 +22,9 @@ public class BaseOpMode extends OpMode {
     public static double slideAdjustSpeed = 0.05;
     public static double hangAdjustSpeed = 0.01;
     public static double turnSpeed = 50.0;
+    public boolean autonomous = false;
+    public Alliance alliance;
+    public Side side;
     private ElapsedTime runtime = new ElapsedTime();
     Jeffery robot;
     ElapsedTime time = new ElapsedTime();
@@ -70,6 +75,7 @@ public class BaseOpMode extends OpMode {
     @Override
     public void loop() {
         commandScheduler.run();
+        robot.loop();
         periodic();
     }
 }

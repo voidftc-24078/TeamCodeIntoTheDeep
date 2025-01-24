@@ -10,7 +10,6 @@ import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.SlideState;
 import org.firstinspires.ftc.teamcode.states.WristState;
-import org.firstinspires.ftc.teamcode.subsystems.Arm;
 
 public class Commands {
     Jeffery robot;
@@ -27,10 +26,17 @@ public class Commands {
         slideAdjustSpeed=SlideAdjustSpeed;
     }
 
+    public boolean isBusy(Jeffery r) {
+        return r.arm.pivotIsFinished
+                && r.arm.slideIsFinished
+                && r.grip.hasClawFinished()
+                && r.grip.hasWristFinished();
+    }
+
     public InstantCommand initCommand = new InstantCommand(() -> {
         robot.arm.setPivot(PivotState.DOWN);
         robot.arm.setSlide(SlideState.IN);
-        robot.grip.setWrist(WristState.DOWN);
+        robot.grip.setWrist(WristState.DRIVE);
     });
 
     public InstantCommand slideAdjustCommand = new InstantCommand(() -> {
@@ -38,7 +44,7 @@ public class Commands {
             robot.arm.adjustSlide(vector*slideAdjustSpeed);
     });
 
-    public SequentialCommandGroup goHighBasketCommand = new SequentialCommandGroup(
+    public SequentialCommandGroup goHighBasket = new SequentialCommandGroup(
             new InstantCommand(() -> {
                 // move the pivot and slide to go to the high basket, depositing back
                 robot.arm.setPivot(PivotState.DEPOSITBACK);
@@ -66,7 +72,18 @@ public class Commands {
     public InstantCommand intakeCommand = new InstantCommand(() -> {
         robot.arm.setPivot(PivotState.HORIZONTAL);
         robot.arm.setSlide(SlideState.SUBMERSIBLE);
-//                    robot.grip.setClaw(ClawState.OPEN);
+        robot.grip.setClaw(ClawState.CLOSED);
         robot.grip.setWrist(WristState.DOWN);
     });
+
+    public InstantCommand pickupCommand = new InstantCommand(() -> {
+        robot.arm.setPivot(PivotState.DOWN);
+        robot.arm.setSlide(SlideState.IN);
+        robot.grip.setWrist(WristState.DOWN);
+    });
+
+//    public SequentialCommandGroup closeClaw = new SequentialCommandGroup(
+//            new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
+//            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
+//    );
 }

@@ -15,8 +15,28 @@ public class Hang extends SubsystemBase {
     public static double downPosition = 0.0;
     public static double tolerance = 0.1;
 
-    public static PIDController leftPid = new PIDController(0,0,0);
-    public static PIDController rightPid = new PIDController(0,0,0);
+    public double leftOffset;
+    public double rightOffset;
+
+    public double leftPower = 0.0;
+    public double rightPower = 0.0 ;
+
+    @Config
+    public static class LeftHangPid {
+        public static double p = 0.0;
+        public static double i = 0.0;
+        public static double d = 0.0;
+    }
+
+    @Config
+    public static class RightHangPid {
+        public static double p = 0.0;
+        public static double i = 0.0;
+        public static double d = 0.0;
+    }
+
+    public static PIDController leftPid = new PIDController(LeftHangPid.p,LeftHangPid.i,LeftHangPid.d);
+    public static PIDController rightPid = new PIDController(RightHangPid.p,RightHangPid.i,RightHangPid.d);
 
     public boolean isEnabled = false;
     public boolean isFinished = true;
@@ -40,10 +60,12 @@ public class Hang extends SubsystemBase {
     public void init() {
         leftLift.setPower(0);
         rightLift.setPower(0);
-        leftPid.reset();
-        rightPid.reset();
+//        leftPid.reset();
+//        rightPid.reset();
         leftLift.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         rightLift.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftOffset=leftLift.getCurrentPosition();
+        rightOffset=rightLift.getCurrentPosition();
     }
 
     public void set(LiftState state) {
@@ -71,17 +93,25 @@ public class Hang extends SubsystemBase {
 
     @Override
     public void periodic() {
-        double leftTicks = leftLift.getCurrentPosition();
-        double rightTicks = rightLift.getCurrentPosition();
+        double leftTicks = leftLift.getCurrentPosition()-leftOffset;
+        double rightTicks = rightLift.getCurrentPosition()-rightOffset;
 
         double leftPosition = (leftTicks/751.8)*0.295276;
         double rightPosition = (rightTicks/751.8)*0.295276;
 
         if(isEnabled==true) {
-            leftLift.setPower(leftPid.calculate(leftPosition));
-            rightLift.setPower(rightPid.calculate(rightPosition));
+            leftPower = leftPid.calculate(leftPosition);
+            rightPower = rightPid.calculate(rightPosition);
         }
 
+//        if ((leftPosition <= upPosition) && leftPosition >= downPosition)
+//                &&(rightPosition <= upPosition && rightPosition >= downPosition)) {
+//            leftLift.setPower(leftPower);
+//            rightLift.setPower(rightPower);
+//        } else {
+//            telemetry.addLine("can't move lift any further :P");
+//        }
+//
         isFinished = (Math.abs(leftPid.getPositionError())<=tolerance) && (Math.abs(rightPid.getPositionError())<=tolerance);
 
         telemetry.addData("hang setpoint", setPoint);
@@ -91,5 +121,7 @@ public class Hang extends SubsystemBase {
         telemetry.addData("right hang position", rightPosition);
         telemetry.addData("hang isEnabled", isEnabled);
         telemetry.addData("hang isFinished", isFinished);
+        telemetry.addData("left hang power",leftPower);
+        telemetry.addData("right hang power",rightPower);
     }
 }
