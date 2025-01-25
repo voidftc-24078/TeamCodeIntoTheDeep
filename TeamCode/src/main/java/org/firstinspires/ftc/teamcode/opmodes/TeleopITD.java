@@ -29,7 +29,6 @@ public class TeleopITD extends BaseOpMode {
         Button lb = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
         Button back = new GamepadButton(driver, GamepadKeys.Button.BACK);
         Button start = new GamepadButton(driver, GamepadKeys.Button.START);
-        commandScheduler.schedule(commands.initCommand);
         aButton.toggleWhenActive(
                 new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN))
@@ -53,6 +52,10 @@ public class TeleopITD extends BaseOpMode {
         commandScheduler.schedule(new RepeatCommand(commands.slideAdjustCommand));
         start.whenHeld(new RepeatCommand(new InstantCommand(() -> robot.hang.adjust(hangAdjustSpeed))));
         back.whenHeld(new RepeatCommand(new InstantCommand(() -> robot.hang.adjust(-hangAdjustSpeed))));
+    }
+    @Override
+    public void start() {
+        commandScheduler.schedule(commands.initCommand);
     }
     @Override
     public void periodic() {

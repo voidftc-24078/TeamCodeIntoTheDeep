@@ -25,8 +25,8 @@ public class Arm extends SubsystemBase {
     public static double slideHighChamberPosition = 0.0;
     public static double slideLowChamberPosition = 0.0;
     public static double slideSubmersiblePosition = 0.0;
-    public static double slideSubmersibleMaxPosition = slideOutPosition-4.0;
-    public static double pivotDepositBackPosition = 100.0;
+    public static double slideSubmersibleMaxPosition = 17.8;
+    public static double pivotDepositBackPosition = pivotUpPosition;
     public static double pivotDepositFrontPosition = 88.6;
     public static double pivotMiddlePosition = 90.0;
     public static double pivotHorizontalPosition = 20.0;

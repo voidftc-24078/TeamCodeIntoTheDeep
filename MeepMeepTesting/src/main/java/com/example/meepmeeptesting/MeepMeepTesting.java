@@ -15,7 +15,7 @@ public class MeepMeepTesting {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(800);
 
-        Pose2d initPose=new Pose2d(12,62,toRadians(270));
+        Pose2d initPose=new Pose2d(36,62,toRadians(270));
 
         Pose2d backFacingBlueBasket = new Pose2d(58, 56, toRadians(225));
         Vector2d firstSamplePos = new Vector2d(50, 33.25);

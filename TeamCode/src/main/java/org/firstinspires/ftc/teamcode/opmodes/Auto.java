@@ -4,10 +4,7 @@ import static java.lang.Math.toRadians;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
-import com.acmerobotics.roadrunner.trajectory.Trajectory;
-import com.acmerobotics.roadrunner.trajectory.constraints.TrajectoryAccelerationConstraint;
 import com.arcrobotics.ftclib.command.InstantCommand;
-import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
@@ -24,18 +21,23 @@ import org.firstinspires.ftc.teamcode.subsystems.Arm;
 import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
 
-@Autonomous(name = "AutoBlue")
-public class AutoBlue extends BaseOpMode {
+public class Auto extends BaseOpMode {
     public double initHeading;
     public Pose2d initPose;
     Commands commands;
+    Alliance alliance;
+    Side side;
+    public Auto (
+            Alliance Alliance,
+            Side Side
+    ){
+        alliance = Alliance;
+        side = Side;
+    }
     @Override
     public void initialize() {
         autonomous=true;
-        alliance=Alliance.BLUE;
-        side=Side.LEFT;
         commands = new Commands(robot,driver,slideAdjustSpeed);
-        commandScheduler.schedule(commands.initCommand);
 //        robot.grip.setClaw(ClawState.CLOSED);
 
 //        if(autonomous==true) {
@@ -63,7 +65,13 @@ public class AutoBlue extends BaseOpMode {
 //                    }
 //                    break;
 //            }
-            initPose=new Pose2d(12,62,toRadians(270));
+        if (side == Side.LEFT){
+            initPose=new Pose2d(36,62,toRadians(270));
+        }
+        else {
+            initPose=new Pose2d(-36,62,toRadians(270));
+        }
+
             robot.odometry.setPoseEstimate(initPose);
 //        }
     }
@@ -71,9 +79,10 @@ public class AutoBlue extends BaseOpMode {
     @Override
     public void start() {
         commands = new Commands(robot,driver,slideAdjustSpeed);
+        commandScheduler.schedule(commands.initCommand);
 
         Pose2d backFacingBlueBasket = new Pose2d(58, 56, toRadians(225));
-        Vector2d firstSamplePos = new Vector2d(50, 33.25);
+        Vector2d firstSamplePos = new Vector2d(50, 36.25);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+12,
                 firstSamplePos.getY()
@@ -89,7 +98,7 @@ public class AutoBlue extends BaseOpMode {
         TrajectorySequence getFirstSampleSpline = robot.odometry.trajectorySequenceBuilder(initPose)
                 .splineTo(firstSamplePos,forwardDir)
                 .build();
-        TrajectorySequence getFristSample = robot.odometry.trajectorySequenceBuilder(initPose)
+        TrajectorySequence getFirstSample = robot.odometry.trajectorySequenceBuilder(initPose)
                 // get first sample
                 .strafeTo(aboveFirstSamplePos)
                 .strafeTo(firstSamplePos)
@@ -191,7 +200,7 @@ public class AutoBlue extends BaseOpMode {
 //                commands.highChamberClipPos,
 //                new WaitUntilCommand(() -> robot.arm.slideIsFinished),
 //                new InstantCommand(() -> robot.odometry.followTrajectory(robot.odometry.trajectoryBuilder(new Pose2d(chamberPos,toRadians(270))).back(15).build())),
-                new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFristSample)),
+                new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFirstSampleSpline)),
 //                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DRIVE)),
                 new WaitUntilCommand(() -> !robot.odometry.isBusy()),
@@ -246,3 +255,4 @@ public class AutoBlue extends BaseOpMode {
         telemetry.addData("heading", poseEstimate.getHeading());
     }
 }
+
