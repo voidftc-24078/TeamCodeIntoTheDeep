@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.states.Side;
 @Config
 public class BaseOpMode extends OpMode {
     public static double pivotAdjustSpeed = 0.5;
-    public static double slideAdjustSpeed = 0.05;
+    public static double slideAdjustSpeed = 0.1;
     public static double hangAdjustSpeed = 0.01;
     public static double turnSpeed = 50.0;
     public boolean autonomous = false;

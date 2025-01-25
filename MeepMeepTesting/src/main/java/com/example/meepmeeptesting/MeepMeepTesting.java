@@ -31,6 +31,7 @@ public class MeepMeepTesting {
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
                 .setConstraints(98.7894836, 98.7894836, Math.toRadians(180), Math.toRadians(180), 12.22)
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(initPose)
+                        .strafeTo(new Vector2d(56, initPose.getY()))
                 // get first sample
                 .strafeTo(aboveFirstSamplePos)
                 .strafeTo(firstSamplePos)

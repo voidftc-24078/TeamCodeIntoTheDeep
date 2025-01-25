@@ -5,6 +5,9 @@ import static java.lang.Math.toRadians;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.ParallelCommandGroup;
+import com.arcrobotics.ftclib.command.RepeatCommand;
+import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
@@ -69,7 +72,7 @@ public class Auto extends BaseOpMode {
             initPose=new Pose2d(36,62,toRadians(270));
         }
         else {
-            initPose=new Pose2d(-36,62,toRadians(270));
+            initPose=new Pose2d(-12,62,toRadians(270));
         }
 
             robot.odometry.setPoseEstimate(initPose);
@@ -81,8 +84,8 @@ public class Auto extends BaseOpMode {
         commands = new Commands(robot,driver,slideAdjustSpeed);
         commandScheduler.schedule(commands.initCommand);
 
-        Pose2d backFacingBlueBasket = new Pose2d(58, 56, toRadians(225));
-        Vector2d firstSamplePos = new Vector2d(50, 36.25);
+        Pose2d backFacingBasket = new Pose2d(57, 55, toRadians(225));
+        Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+12,
                 firstSamplePos.getY()
@@ -100,18 +103,22 @@ public class Auto extends BaseOpMode {
                 .build();
         TrajectorySequence getFirstSample = robot.odometry.trajectorySequenceBuilder(initPose)
                 // get first sample
-                .strafeTo(aboveFirstSamplePos)
+                .setAccelConstraint(Odometry.getAccelerationConstraint(50.0))
+                .strafeTo(new Vector2d(56, initPose.getY()-2))
+                .resetAccelConstraint()
+                .strafeRight(8)
+               .strafeTo(aboveFirstSamplePos)
                 .strafeTo(firstSamplePos)
                 .build();
         TrajectorySequence toHighBasket = robot.odometry.trajectorySequenceBuilder(new Pose2d(firstSamplePos, forwardDir))
                 // goto high basket
-                .lineToSplineHeading(backFacingBlueBasket)
+                .lineToSplineHeading(backFacingBasket)
                 .build();
-        TrajectorySequence getNextSample = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
+        TrajectorySequence getNextSample = robot.odometry.trajectorySequenceBuilder(backFacingBasket)
                 // get another sample
                 .lineToSplineHeading(new Pose2d(
                         secondSamplePos.getX(),
-                        backFacingBlueBasket.getY(),
+                        backFacingBasket.getY()-5,
                         forwardDir
                 ))
                 .setAccelConstraint(Odometry.getAccelerationConstraint(70.0))
@@ -121,7 +128,7 @@ public class Auto extends BaseOpMode {
 //                        .lineToSplineHeading(new Pose2d(50,12,Math.toRadians(0)))
 //                        .forward(5)
 //                        .strafeLeft(40)
-//        goToFirstBlueSample = robot.odometry.trajectoryBuilder(backFacingBlueBasket)
+//        goToFirstBlueSample = robot.odometry.trajectoryBuilder(backFacingBasket)
 //                // get first blue sample
 //                .lineToSplineHeading(inFrontOfFirstBlueSample)
 //                .build();
@@ -157,7 +164,7 @@ public class Auto extends BaseOpMode {
 //                .forward(5)
 //                .back(5)
 //                .build();
-        TrajectorySequence park = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
+        TrajectorySequence park = robot.odometry.trajectorySequenceBuilder(backFacingBasket)
                 // park
                 .lineToSplineHeading(infrontOfParkPose)
                 .back(25)
@@ -200,7 +207,7 @@ public class Auto extends BaseOpMode {
 //                commands.highChamberClipPos,
 //                new WaitUntilCommand(() -> robot.arm.slideIsFinished),
 //                new InstantCommand(() -> robot.odometry.followTrajectory(robot.odometry.trajectoryBuilder(new Pose2d(chamberPos,toRadians(270))).back(15).build())),
-                new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFirstSampleSpline)),
+                new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFirstSample)),
 //                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DRIVE)),
                 new WaitUntilCommand(() -> !robot.odometry.isBusy()),
@@ -220,6 +227,13 @@ public class Auto extends BaseOpMode {
                 cycle,
                 new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
+                new InstantCommand(()-> robot.odometry.followTrajectorySequence(
+                    robot.odometry.trajectorySequenceBuilder(backFacingBasket)
+                            .setAccelConstraint(Odometry.getAccelerationConstraint(120))
+                            .lineToSplineHeading(new Pose2d(backFacingBasket.getX()-5, backFacingBasket.getY()-5, toRadians(270)))
+                            .resetAccelConstraint()
+                            .strafeTo(new Vector2d(-52,62))
+                            .build()))
 //                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
 //                new WaitCommand(2000),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
@@ -237,9 +251,12 @@ public class Auto extends BaseOpMode {
 //                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
 //                new InstantCommand(() -> robot.odometry.followTrajectorySequence(hangSpecimen)),
 //                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
-                new InstantCommand(() -> robot.odometry.followTrajectorySequence(park)),
-                new InstantCommand(() -> robot.arm.setPivot(PivotState.DEPOSITBACK)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy() && robot.arm.pivotIsFinished)
+                //new InstantCommand(() -> robot.arm.setPivot(PivotState.DEPOSITBACK)),
+//                new ParallelCommandGroup(
+////                        new RepeatCommand(()->  new InstantCommand(()-> {robot.arm.loop();})),
+//                        new RunCommand(() -> robot.odometry.followTrajectorySequence(park))
+//                ),
+//                new WaitUntilCommand(() -> !robot.odometry.isBusy() && robot.arm.pivotIsFinished)
         );
 
         telemetry.addLine("hello!!");
