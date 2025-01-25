@@ -17,8 +17,8 @@ public class MeepMeepTesting {
 
         Pose2d initPose=new Pose2d(36,62,toRadians(270));
 
-        Pose2d backFacingBlueBasket = new Pose2d(58, 56, toRadians(225));
-        Vector2d firstSamplePos = new Vector2d(50, 33.25);
+        Pose2d backFacingBasket = new Pose2d(57, 55, toRadians(225));
+        Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+12,
                 firstSamplePos.getY()
@@ -31,24 +31,25 @@ public class MeepMeepTesting {
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
                 .setConstraints(98.7894836, 98.7894836, Math.toRadians(180), Math.toRadians(180), 12.22)
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(initPose)
-                        .strafeTo(new Vector2d(56, initPose.getY()))
                 // get first sample
+                .strafeTo(new Vector2d(56, initPose.getY()-2))
+                .strafeRight(8)
                 .strafeTo(aboveFirstSamplePos)
                 .strafeTo(firstSamplePos)
                 // goto high basket
-                .lineToSplineHeading(backFacingBlueBasket)
+                .lineToSplineHeading(backFacingBasket)
                 // get another sample
                 .lineToSplineHeading(new Pose2d(
                         secondSamplePos.getX(),
-                        backFacingBlueBasket.getY(),
+                        backFacingBasket.getY()-5,
                         forwardDir
                 ))
                 .lineToConstantHeading(secondSamplePos)
-                .lineToSplineHeading(backFacingBlueBasket)
+                        .lineToSplineHeading(backFacingBasket)
 //                        .lineToSplineHeading(new Pose2d(50,12,Math.toRadians(0)))
 //                        .forward(5)
 //                        .strafeLeft(40)
-//        goToFirstBlueSample = robot.odometry.trajectoryBuilder(backFacingBlueBasket)
+//        goToFirstBlueSample = robot.odometry.trajectoryBuilder(backFacingBasket)
 //                // get first blue sample
 //                .lineToSplineHeading(inFrontOfFirstBlueSample)
 //                .build();
@@ -85,9 +86,10 @@ public class MeepMeepTesting {
 //                .back(5)
 //                .build();
                 // park
-                .lineToSplineHeading(infrontOfParkPose)
-                .back(25)
+                        .lineToSplineHeading(new Pose2d(backFacingBasket.getX()-5, backFacingBasket.getY()+5, toRadians(270)))
+                        .strafeTo(new Vector2d(-52,backFacingBasket.getY()+5))
                 .build());
+
 
         meepMeep.setBackground(MeepMeep.Background.FIELD_INTOTHEDEEP_JUICE_DARK)
                 .setDarkMode(true)
