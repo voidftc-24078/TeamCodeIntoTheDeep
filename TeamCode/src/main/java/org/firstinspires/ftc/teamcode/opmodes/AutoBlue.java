@@ -81,6 +81,7 @@ public class AutoBlue extends BaseOpMode {
     TrajectorySequence hangSpecimen;
     TrajectorySequence park;
     TrajectorySequence goToChamber;
+    TrajectorySequence getFirstSampleSpline;
 
     @Override
     public void start() {
@@ -98,6 +99,9 @@ public class AutoBlue extends BaseOpMode {
         goToChamber = robot.odometry.trajectorySequenceBuilder(initPose)
                 .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
                 .splineTo(chamberPos,toRadians(270))
+                .build();
+        getFirstSampleSpline = robot.odometry.trajectorySequenceBuilder(initPose)
+                .splineTo(firstSamplePos, Math.toRadians(270))
                 .build();
         getFristSample = robot.odometry.trajectorySequenceBuilder(initPose)
                 // get first sample
