@@ -68,56 +68,42 @@ public class AutoBlue extends BaseOpMode {
 //        }
     }
 
-    Pose2d backFacingBlueBasket;
-    Pose2d inFrontOfFirstBlueSample;
-    Pose2d inFrontOfHumanPlayer;
-    Pose2d firstSpecimenPose;
-    TrajectorySequence getFristSample;
-    TrajectorySequence toHighBasket;
-    TrajectorySequence getNextSample;
-    Trajectory goToFirstBlueSample;
-    TrajectorySequence giveSampleToHumanPlayer;
-    Trajectory getSpecimenFromHumanPlayer;
-    TrajectorySequence hangSpecimen;
-    TrajectorySequence park;
-    TrajectorySequence goToChamber;
-    TrajectorySequence getFirstSampleSpline;
-
     @Override
     public void start() {
         commands = new Commands(robot,driver,slideAdjustSpeed);
-        backFacingBlueBasket = new Pose2d(58, 56, toRadians(225));
-        inFrontOfFirstBlueSample = new Pose2d(-48, 40, toRadians(270));
-        inFrontOfHumanPlayer = new Pose2d(-52, 60, toRadians(90));
-        firstSpecimenPose = new Pose2d(0, 40, toRadians(270));
+
+        Pose2d backFacingBlueBasket = new Pose2d(58, 56, toRadians(225));
         Vector2d firstSamplePos = new Vector2d(50, 33.25);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+12,
                 firstSamplePos.getY()
         );
         Vector2d chamberPos = new Vector2d(0,30);
-        goToChamber = robot.odometry.trajectorySequenceBuilder(initPose)
-                .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
-                .splineTo(chamberPos,toRadians(270))
+        Vector2d aboveFirstSamplePos = new Vector2d(firstSamplePos.getX(), 40);
+        Pose2d infrontOfParkPose = new Pose2d(55,11,Math.toRadians(0));
+        double forwardDir = toRadians(270);
+//        TrajectorySequence goToChamber = robot.odometry.trajectorySequenceBuilder(initPose)
+//                .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
+//                .splineTo(chamberPos,forwardDir)
+//                .build();
+        TrajectorySequence getFirstSampleSpline = robot.odometry.trajectorySequenceBuilder(initPose)
+                .splineTo(firstSamplePos,forwardDir)
                 .build();
-        getFirstSampleSpline = robot.odometry.trajectorySequenceBuilder(initPose)
-                .splineTo(firstSamplePos, Math.toRadians(270))
-                .build();
-        getFristSample = robot.odometry.trajectorySequenceBuilder(initPose)
+        TrajectorySequence getFristSample = robot.odometry.trajectorySequenceBuilder(initPose)
                 // get first sample
-                .strafeTo(new Vector2d(firstSamplePos.getX(), 40))
+                .strafeTo(aboveFirstSamplePos)
                 .strafeTo(firstSamplePos)
                 .build();
-        toHighBasket = robot.odometry.trajectorySequenceBuilder(new Pose2d(firstSamplePos, Math.toRadians(270)))
+        TrajectorySequence toHighBasket = robot.odometry.trajectorySequenceBuilder(new Pose2d(firstSamplePos, forwardDir))
                 // goto high basket
                 .lineToSplineHeading(backFacingBlueBasket)
                 .build();
-        getNextSample = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
+        TrajectorySequence getNextSample = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
                 // get another sample
                 .lineToSplineHeading(new Pose2d(
                         secondSamplePos.getX(),
                         backFacingBlueBasket.getY(),
-                        Math.toRadians(270)
+                        forwardDir
                 ))
                 .setAccelConstraint(Odometry.getAccelerationConstraint(70.0))
                 .lineToConstantHeading(secondSamplePos)
@@ -162,9 +148,9 @@ public class AutoBlue extends BaseOpMode {
 //                .forward(5)
 //                .back(5)
 //                .build();
-        park = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
+        TrajectorySequence park = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
                 // park
-                .lineToSplineHeading(new Pose2d(55,12,Math.toRadians(0)))
+                .lineToSplineHeading(infrontOfParkPose)
                 .back(25)
                 .build();
 
