@@ -82,6 +82,13 @@ public class Commands {
         robot.grip.setWrist(WristState.DOWN);
     });
 
+    public InstantCommand highChamberReadyPos = new InstantCommand(() -> robot.arm.setPivot(PivotState.HIGHCHAMBER));
+
+    public InstantCommand highChamberClipPos = new InstantCommand(() ->
+                //robot.arm.movePivot(63.0);
+                robot.arm.moveSlide(2.7)
+            );
+
 //    public SequentialCommandGroup closeClaw = new SequentialCommandGroup(
 //            new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
 //            new WaitUntilCommand(() -> robot.grip.hasClawFinished())

@@ -30,6 +30,7 @@ public class Arm extends SubsystemBase {
     public static double pivotDepositFrontPosition = 88.6;
     public static double pivotMiddlePosition = 90.0;
     public static double pivotHorizontalPosition = 20.0;
+    public static double pivotHighChamberPosition = 48.0;
 
     public static double pivotTolerance = 1.0;
     public static double slideTolerance = 0.5;
@@ -101,6 +102,9 @@ public class Arm extends SubsystemBase {
                 break;
             case HORIZONTAL:
                 pivotSetpoint = pivotHorizontalPosition;
+                break;
+            case HIGHCHAMBER:
+                pivotSetpoint = pivotHighChamberPosition;
                 break;
         }
     }

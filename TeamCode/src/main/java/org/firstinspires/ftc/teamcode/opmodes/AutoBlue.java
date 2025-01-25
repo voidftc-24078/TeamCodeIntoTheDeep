@@ -5,6 +5,7 @@ import static java.lang.Math.toRadians;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.acmerobotics.roadrunner.trajectory.Trajectory;
+import com.acmerobotics.roadrunner.trajectory.constraints.TrajectoryAccelerationConstraint;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.RunCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.states.Side;
 import org.firstinspires.ftc.teamcode.states.SlideState;
 import org.firstinspires.ftc.teamcode.states.WristState;
 import org.firstinspires.ftc.teamcode.subsystems.Arm;
+import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
 
 @Autonomous(name = "AutoBlue")
@@ -34,19 +36,21 @@ public class AutoBlue extends BaseOpMode {
         side=Side.LEFT;
         commands = new Commands(robot,driver,slideAdjustSpeed);
         commandScheduler.schedule(commands.initCommand);
-        if(autonomous==true) {
-            switch (alliance) {
-                case BLUE:
-                    initHeading=toRadians(270);
-                    switch (side) {
-                        case LEFT:
-                            initPose=new Pose2d(36,62,initHeading);
-                            break;
-                        case RIGHT:
-                            initPose=new Pose2d(-36,62,initHeading);
-                            break;
-                    }
-                    break;
+//        robot.grip.setClaw(ClawState.CLOSED);
+
+//        if(autonomous==true) {
+//            switch (alliance) {
+//                case BLUE:
+//                    initHeading=toRadians(270);
+//                    switch (side) {
+//                        case LEFT:
+//                            initPose=new Pose2d(36,62,initHeading);
+//                            break;
+//                        case RIGHT:
+//                            initPose=new Pose2d(-36,62,initHeading);
+//                            break;
+//                    }
+//                    break;
 //                case RED:
 //                    initHeading=toRadians(90);
 //                    switch (side) {
@@ -58,23 +62,25 @@ public class AutoBlue extends BaseOpMode {
 //                            break;
 //                    }
 //                    break;
-            }
+//            }
+            initPose=new Pose2d(12,62,toRadians(270));
             robot.odometry.setPoseEstimate(initPose);
-        }
+//        }
     }
 
     Pose2d backFacingBlueBasket;
     Pose2d inFrontOfFirstBlueSample;
     Pose2d inFrontOfHumanPlayer;
     Pose2d firstSpecimenPose;
-    Trajectory getFristSample;
+    TrajectorySequence getFristSample;
     TrajectorySequence toHighBasket;
-    Trajectory getNextSample;
+    TrajectorySequence getNextSample;
     Trajectory goToFirstBlueSample;
     TrajectorySequence giveSampleToHumanPlayer;
     Trajectory getSpecimenFromHumanPlayer;
     TrajectorySequence hangSpecimen;
     TrajectorySequence park;
+    TrajectorySequence goToChamber;
 
     @Override
     public void start() {
@@ -83,52 +89,65 @@ public class AutoBlue extends BaseOpMode {
         inFrontOfFirstBlueSample = new Pose2d(-48, 40, toRadians(270));
         inFrontOfHumanPlayer = new Pose2d(-52, 60, toRadians(90));
         firstSpecimenPose = new Pose2d(0, 40, toRadians(270));
-        Vector2d firstSamplePos = new Vector2d(50, 40);
-        getFristSample = robot.odometry.trajectoryBuilder(initPose)
+        Vector2d firstSamplePos = new Vector2d(50, 33.25);
+        Vector2d secondSamplePos = new Vector2d(
+                firstSamplePos.getX()+12,
+                firstSamplePos.getY()
+        );
+        Vector2d chamberPos = new Vector2d(0,30);
+        goToChamber = robot.odometry.trajectorySequenceBuilder(initPose)
+                .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
+                .splineTo(chamberPos,toRadians(270))
+                .build();
+        getFristSample = robot.odometry.trajectorySequenceBuilder(initPose)
                 // get first sample
-                .splineTo(firstSamplePos, Math.toRadians(270))
+                .strafeTo(new Vector2d(firstSamplePos.getX(), 40))
+                .strafeTo(firstSamplePos)
                 .build();
         toHighBasket = robot.odometry.trajectorySequenceBuilder(new Pose2d(firstSamplePos, Math.toRadians(270)))
                 // goto high basket
                 .lineToSplineHeading(backFacingBlueBasket)
                 .build();
-        getNextSample = robot.odometry.trajectoryBuilder(backFacingBlueBasket)
+        getNextSample = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
                 // get another sample
                 .lineToSplineHeading(new Pose2d(
-                        firstSamplePos.getX()+15,
-                        firstSamplePos.getY(),
+                        secondSamplePos.getX(),
+                        backFacingBlueBasket.getY(),
                         Math.toRadians(270)
                 ))
+                .setAccelConstraint(Odometry.getAccelerationConstraint(70.0))
+                .lineToConstantHeading(secondSamplePos)
+                .resetAccelConstraint()
                 .build();
 //                        .lineToSplineHeading(new Pose2d(50,12,Math.toRadians(0)))
 //                        .forward(5)
 //                        .strafeLeft(40)
-        goToFirstBlueSample = robot.odometry.trajectoryBuilder(backFacingBlueBasket)
-                // get first blue sample
-                .lineToSplineHeading(inFrontOfFirstBlueSample)
-                .build();
-
-        giveSampleToHumanPlayer = robot.odometry.trajectorySequenceBuilder(new Pose2d(
-                inFrontOfFirstBlueSample.getX(),
-                inFrontOfFirstBlueSample.getY()-2,
-                inFrontOfFirstBlueSample.getHeading()))
-                // give to human player
-                .lineToSplineHeading(inFrontOfHumanPlayer)
-                .back(15)
-                .build();
-        getSpecimenFromHumanPlayer = robot.odometry.trajectoryBuilder(new Pose2d(
-                inFrontOfHumanPlayer.getX(),
-                inFrontOfHumanPlayer.getY()-15,
-                inFrontOfHumanPlayer.getHeading()
-                ))
-                // get specimen
-                .forward(15)
-                .build();
-        hangSpecimen = robot.odometry.trajectorySequenceBuilder(inFrontOfHumanPlayer)
-                // hang specimen
-                .lineToSplineHeading(firstSpecimenPose)
-                .forward(5)
-                .back(5)
+//        goToFirstBlueSample = robot.odometry.trajectoryBuilder(backFacingBlueBasket)
+//                // get first blue sample
+//                .lineToSplineHeading(inFrontOfFirstBlueSample)
+//                .build();
+//
+//        giveSampleToHumanPlayer = robot.odometry.trajectorySequenceBuilder(new Pose2d(
+//                inFrontOfFirstBlueSample.getX(),
+//                inFrontOfFirstBlueSample.getY()-2,
+//                inFrontOfFirstBlueSample.getHeading()))
+//                // give to human player
+//                .lineToSplineHeading(inFrontOfHumanPlayer)
+//                .back(15)
+//                .build();
+//        getSpecimenFromHumanPlayer = robot.odometry.trajectoryBuilder(new Pose2d(
+//                inFrontOfHumanPlayer.getX(),
+//                inFrontOfHumanPlayer.getY()-15,
+//                inFrontOfHumanPlayer.getHeading()
+//                ))
+//                // get specimen
+//                .forward(15)
+//                .build();
+//        hangSpecimen = robot.odometry.trajectorySequenceBuilder(inFrontOfHumanPlayer)
+//                // hang specimen
+//                .lineToSplineHeading(firstSpecimenPose)
+//                .forward(5)
+//                .back(5)
 
 //                .lineToSplineHeading(new Pose2d(-58,40,Math.toRadians(270)))
 //
@@ -138,12 +157,11 @@ public class AutoBlue extends BaseOpMode {
 //                .lineToSplineHeading(new Pose2d(-2,40,Math.toRadians(270)))
 //                .forward(5)
 //                .back(5)
-                .build();
-        park = robot.odometry.trajectorySequenceBuilder(firstSpecimenPose)
+//                .build();
+        park = robot.odometry.trajectorySequenceBuilder(backFacingBlueBasket)
                 // park
-                .splineTo(new Vector2d(50, 40), Math.toRadians(0))
-                .splineToConstantHeading(new Vector2d(55, 10), Math.toRadians(0))
-                .forward(25)
+                .lineToSplineHeading(new Pose2d(55,12,Math.toRadians(0)))
+                .back(25)
                 .build();
 
         SequentialCommandGroup getDown = new SequentialCommandGroup(
@@ -176,42 +194,56 @@ public class AutoBlue extends BaseOpMode {
 
         SequentialCommandGroup seq = new SequentialCommandGroup(
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
-                new InstantCommand(() -> robot.odometry.followTrajectory(getFristSample)),
+//                new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
+//                commands.highChamberReadyPos,
+//                new InstantCommand(() -> robot.odometry.followTrajectorySequence(goToChamber)),
+//                new WaitUntilCommand(() -> !robot.odometry.isBusy() && robot.arm.pivotIsFinished),
+//                commands.highChamberClipPos,
+//                new WaitUntilCommand(() -> robot.arm.slideIsFinished),
+//                new InstantCommand(() -> robot.odometry.followTrajectory(robot.odometry.trajectoryBuilder(new Pose2d(chamberPos,toRadians(270))).back(15).build())),
+                new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFristSample)),
+//                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
+//                new InstantCommand(() -> robot.grip.setWrist(WristState.DRIVE)),
                 new WaitUntilCommand(() -> !robot.odometry.isBusy()),
                 pickupSample,
+                new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
+                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(toHighBasket)),
                 new WaitUntilCommand(() -> !robot.odometry.isBusy()),
                 cycle,
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
-                new InstantCommand(() -> robot.odometry.followTrajectory(getNextSample)),
+                new InstantCommand(() -> robot.odometry.followTrajectorySequence(getNextSample)),
                 new WaitUntilCommand(() -> !robot.odometry.isBusy()),
                 new InstantCommand(() ->  robot.grip.setClaw(ClawState.CLOSED)),
                 new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(toHighBasket)),
                 new WaitUntilCommand(() -> !robot.odometry.isBusy()),
                 cycle,
-                new InstantCommand(() -> robot.grip.setWrist(WristState.DRIVE)),
-                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
-                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
-                new WaitCommand(2000),
-                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
-                pickupSample,
-                new RunCommand(() -> robot.odometry.followTrajectorySequence(giveSampleToHumanPlayer)),
-                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
-                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
-                new InstantCommand(() -> robot.odometry.followTrajectory(robot.odometry.trajectoryBuilder(inFrontOfHumanPlayer).back(15).build())),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
-                new WaitCommand(5000),
-                new InstantCommand(() -> robot.odometry.followTrajectory(getSpecimenFromHumanPlayer)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+                new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
-                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
-                new InstantCommand(() -> robot.odometry.followTrajectorySequence(hangSpecimen)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
+//                new WaitCommand(2000),
+//                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                pickupSample,
+//                new RunCommand(() -> robot.odometry.followTrajectorySequence(giveSampleToHumanPlayer)),
+//                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
+//                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
+//                new InstantCommand(() -> robot.odometry.followTrajectory(robot.odometry.trajectoryBuilder(inFrontOfHumanPlayer).back(15).build())),
+//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                new WaitCommand(5000),
+//                new InstantCommand(() -> robot.odometry.followTrajectory(getSpecimenFromHumanPlayer)),
+//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
+//                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
+//                new InstantCommand(() -> robot.odometry.followTrajectorySequence(hangSpecimen)),
+//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(park)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy())
+                new InstantCommand(() -> robot.arm.setPivot(PivotState.DEPOSITBACK)),
+                new WaitUntilCommand(() -> !robot.odometry.isBusy() && robot.arm.pivotIsFinished)
         );
+
+        telemetry.addLine("hello!!");
 
         commandScheduler.schedule(seq);
     }
