@@ -90,7 +90,7 @@ public class Auto extends BaseOpMode {
                 firstSamplePos.getX()+12,
                 firstSamplePos.getY()
         );
-        Vector2d chamberPos = new Vector2d(0,30);
+        Vector2d chamberPos = new Vector2d(0,32);
         Vector2d aboveFirstSamplePos = new Vector2d(firstSamplePos.getX(), 40);
         Pose2d infrontOfParkPose = new Pose2d(55,11,Math.toRadians(0));
         double forwardDir = toRadians(270);
@@ -229,10 +229,9 @@ public class Auto extends BaseOpMode {
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
                 new InstantCommand(()-> robot.odometry.followTrajectorySequence(
                     robot.odometry.trajectorySequenceBuilder(backFacingBasket)
-                            .setAccelConstraint(Odometry.getAccelerationConstraint(120))
-                            .lineToSplineHeading(new Pose2d(backFacingBasket.getX()-5, backFacingBasket.getY()-5, toRadians(270)))
                             .resetAccelConstraint()
-                            .strafeTo(new Vector2d(-52,62))
+                            .lineToSplineHeading(new Pose2d(backFacingBasket.getX()-5, backFacingBasket.getY()+5, toRadians(270)))
+                            .lineToSplineHeading(new Pose2d(-52,backFacingBasket.getY()+5, toRadians(0.0)))
                             .build()))
 //                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
 //                new WaitCommand(2000),
