@@ -41,33 +41,6 @@ public class Auto extends BaseOpMode {
     public void initialize() {
         autonomous=true;
         commands = new Commands(robot,driver,slideAdjustSpeed);
-//        robot.grip.setClaw(ClawState.CLOSED);
-
-//        if(autonomous==true) {
-//            switch (alliance) {
-//                case BLUE:
-//                    initHeading=toRadians(270);
-//                    switch (side) {
-//                        case LEFT:
-//                            initPose=new Pose2d(36,62,initHeading);
-//                            break;
-//                        case RIGHT:
-//                            initPose=new Pose2d(-36,62,initHeading);
-//                            break;
-//                    }
-//                    break;
-//                case RED:
-//                    initHeading=toRadians(90);
-//                    switch (side) {
-//                        case LEFT:
-//                            initPose=new Pose2d(57.5,36,initHeading);
-//                            break;
-//                        case RIGHT:
-//                            initPose=new Pose2d(57.5,-36,initHeading);
-//                            break;
-//                    }
-//                    break;
-//            }
         if (side == Side.LEFT){
             initPose=new Pose2d(36,62,toRadians(270));
         }
@@ -210,20 +183,20 @@ public class Auto extends BaseOpMode {
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFirstSample)),
 //                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DRIVE)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+                commands.waitOdo,
                 pickupSample,
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
                 new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(toHighBasket)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+                commands.waitOdo,
                 cycle,
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(getNextSample)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+                commands.waitOdo,
                 new InstantCommand(() ->  robot.grip.setClaw(ClawState.CLOSED)),
                 new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(toHighBasket)),
-                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+                commands.waitOdo,
                 cycle,
                 new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
@@ -236,20 +209,20 @@ public class Auto extends BaseOpMode {
 //                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
 //                new WaitCommand(2000),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                commands.waitOdo,
 //                pickupSample,
 //                new RunCommand(() -> robot.odometry.followTrajectorySequence(giveSampleToHumanPlayer)),
 //                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
 //                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
 //                new InstantCommand(() -> robot.odometry.followTrajectory(robot.odometry.trajectoryBuilder(inFrontOfHumanPlayer).back(15).build())),
-//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                commands.waitOdo,
 //                new WaitCommand(5000),
 //                new InstantCommand(() -> robot.odometry.followTrajectory(getSpecimenFromHumanPlayer)),
-//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                commands.waitOdo,
 //                new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
 //                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
 //                new InstantCommand(() -> robot.odometry.followTrajectorySequence(hangSpecimen)),
-//                new WaitUntilCommand(() -> !robot.odometry.isBusy()),
+//                commands.waitOdo,
                 //new InstantCommand(() -> robot.arm.setPivot(PivotState.DEPOSITBACK)),
 //                new ParallelCommandGroup(
 ////                        new RepeatCommand(()->  new InstantCommand(()-> {robot.arm.loop();})),

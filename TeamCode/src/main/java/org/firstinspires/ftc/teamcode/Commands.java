@@ -89,6 +89,8 @@ public class Commands {
                 robot.arm.moveSlide(2.7)
             );
 
+    public WaitUntilCommand waitOdo = new WaitUntilCommand(() -> !robot.odometry.isBusy());
+
 //    public SequentialCommandGroup closeClaw = new SequentialCommandGroup(
 //            new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
 //            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
