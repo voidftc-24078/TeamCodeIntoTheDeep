@@ -32,9 +32,9 @@ public class MeepMeepTesting {
                 .setConstraints(98.7894836, 98.7894836, Math.toRadians(180), Math.toRadians(180), 12.22)
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(initPose)
                         .lineToConstantHeading(new Vector2d(initPose.getX(), -32))
-                        .splineTo(new Vector2d(-16, -45), Math.toRadians(180))
-                        .splineTo(new Vector2d(-36, 0), Math.toRadians(90))
-                        .forward(20)
+                        .splineTo(new Vector2d(-16, -50), Math.toRadians(180))
+                        .splineTo(new Vector2d(-36, -40), Math.toRadians(90))
+                        .forward(65)
                         .splineToConstantHeading(new Vector2d(0, 56), Math.toRadians(0))
                         .back(25)
                 // get first sample

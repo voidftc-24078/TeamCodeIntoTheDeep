@@ -65,8 +65,8 @@ public class DriveConstants {
      * small and gradually increase them later after everything is working. All distance units are
      * inches.
      */
-    public static double MAX_VEL = 90.0;
-    public static double MAX_ACCEL = 80.0;
+    public static double MAX_VEL = 5.0;
+    public static double MAX_ACCEL = 5.0;
     public static double MAX_ANG_VEL = 1.7322061749533195;
     public static double MAX_ANG_ACCEL = Math.toRadians(60);
 
