@@ -17,7 +17,7 @@ public class TeleopITD extends BaseOpMode {
     Commands commands;
     @Override
     public void initialize() {
-//        robot.hang.isEnabled=true;
+        robot.hang.isEnabled=true;
         commands = new Commands(robot,driver,slideAdjustSpeed);
         Button dpadDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
         Button dpadUp = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
@@ -50,8 +50,10 @@ public class TeleopITD extends BaseOpMode {
         ));
 
         commandScheduler.schedule(new RepeatCommand(commands.slideAdjustCommand));
-        start.whenHeld(new RepeatCommand(new InstantCommand(() -> robot.hang.adjust(hangAdjustSpeed))));
-        back.whenHeld(new RepeatCommand(new InstantCommand(() -> robot.hang.adjust(-hangAdjustSpeed))));
+        start.whenHeld(new InstantCommand(() -> robot.hang.setPower(1)));
+        back.whenHeld(new InstantCommand(() -> robot.hang.setPower(-1)));
+        start.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
+        back.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
     }
     @Override
     public void start() {

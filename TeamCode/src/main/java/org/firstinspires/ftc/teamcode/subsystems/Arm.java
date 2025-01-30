@@ -45,6 +45,9 @@ public class Arm extends SubsystemBase {
     public boolean slideIsFinished = true;
     public boolean pivotIsFinished = true;
 
+    public double slidePosition;
+    public double pivotPosition;
+
     double spoolDiameter = 1.50394; // 3421-0014-0060 diameter [in]
     public Arm (
             DcMotorEx Slide,
@@ -174,11 +177,11 @@ public class Arm extends SubsystemBase {
         double slideTicks = slide.getCurrentPosition();
         // unwrap the spool to get extension position to compare to
         // circumference of a circle is pi*diameter
-        double slidePosition = (slideTicks/1425.1)*spoolDiameter*PI; // [inches]
+        slidePosition = (slideTicks/1425.1)*spoolDiameter*PI; // [inches]
         slide.setPower(slidePid.calculate(slidePosition,slideSetpoint));
         double pivotTicks = pivot.getCurrentPosition();
         // get pivot position in degrees; also multiplying by 5 because 100:20 (5:1) ratio on the pivot gearbox.
-        double pivotPosition = ((pivotTicks/2786.2)/5.0)*360.0; // [degrees]
+        pivotPosition = ((pivotTicks/2786.2)/5.0)*360.0; // [degrees]
         pivot.setPower(pivotPid.calculate(pivotPosition,pivotSetpoint));
 
         pivotIsFinished = Math.abs(pivotPid.getPositionError()) <= pivotTolerance;
