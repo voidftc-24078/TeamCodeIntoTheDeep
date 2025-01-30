@@ -181,15 +181,7 @@ public class Auto extends BaseOpMode {
         );
 
         ParallelCommandGroup goToHighBasket = new ParallelCommandGroup(
-                new InstantCommand(() -> {
-                    // move the pivot and slide to go to the high basket, depositing back
-                    robot.arm.setPivot(PivotState.DEPOSITBACK);
-                    robot.arm.setSlide(SlideState.HIGHBASKET);
-                }), new WaitUntilCommand(() -> robot.arm.slideIsFinished),
-                new InstantCommand(() -> {
-                    // move wrist to UP position when the slide has finished moving
-                    robot.grip.setWrist(WristState.UP);
-                }),
+                commands.goHighBasket,
                 new InstantCommand(() -> robot.odometry.followTrajectorySequence(toHighBasket))
         );
 
@@ -197,9 +189,7 @@ public class Auto extends BaseOpMode {
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
                 new ParallelCommandGroup(
                     new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFirstSample)),
-                        new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                        new InstantCommand(()-> robot.arm.moveSlide(2.0)),
-                        new WaitCommand(500)
+                        prepPickup
                 ),
                 commands.waitOdo,
                 closeClaw,
@@ -208,18 +198,7 @@ public class Auto extends BaseOpMode {
 //                new WaitCommand(1000),
                 openClaw,
                 new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                        new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
-                        new InstantCommand(() -> {
-                            robot.grip.setClaw(ClawState.CLOSED);
-                            robot.arm.setPivot(PivotState.MIDDLE);
-                            robot.arm.setSlide(SlideState.IN);
-                        }),
-                        new WaitUntilCommand(() -> robot.arm.slideIsFinished),
-                        new InstantCommand(() -> robot.arm.pivotSetpoint=Arm.pivotDownPosition+2.0),
-                        new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition),
-                        new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
-                        new WaitUntilCommand(() -> robot.arm.pivotIsFinished),
+                        getDown,
                         new InstantCommand(() -> robot.odometry.followTrajectorySequence(getNextSample))
                 ),
                 commands.waitOdo,
