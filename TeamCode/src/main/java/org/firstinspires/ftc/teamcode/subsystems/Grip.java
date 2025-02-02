@@ -20,7 +20,7 @@ public class Grip extends SubsystemBase {
     public static double wristUpPosition=0.0;
     public static double wristDrivePosition=0.4;
     // seconds
-    public static long wristSpeed=1;
+    public static long wristSpeed=1000;
     // ms
     public static long clawSpeed=600;
     
@@ -38,7 +38,7 @@ public class Grip extends SubsystemBase {
     ClawState clawState;
     WristState wristState;
     Timing.Timer clawTimer = new Timing.Timer(clawSpeed, TimeUnit.MILLISECONDS);
-    Timing.Timer wristTimer = new Timing.Timer(wristSpeed);
+    Timing.Timer wristTimer = new Timing.Timer(wristSpeed, TimeUnit.MILLISECONDS);
     public void init(){
 
     }

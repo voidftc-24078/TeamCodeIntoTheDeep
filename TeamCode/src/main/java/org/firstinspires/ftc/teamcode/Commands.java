@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.command.CommandBase;
 import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
+import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
@@ -10,6 +13,10 @@ import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.SlideState;
 import org.firstinspires.ftc.teamcode.states.WristState;
+import org.firstinspires.ftc.teamcode.subsystems.Arm;
+import org.firstinspires.ftc.teamcode.subsystems.Grip;
+import org.firstinspires.ftc.teamcode.subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
 
 public class Commands {
     Jeffery robot;
@@ -37,6 +44,7 @@ public class Commands {
         robot.arm.setPivot(PivotState.DOWN);
         robot.arm.setSlide(SlideState.IN);
         robot.grip.setWrist(WristState.DRIVE);
+        robot.grip.setClaw(ClawState.CLOSED);
     });
 
     public InstantCommand slideAdjustCommand = new InstantCommand(() -> {
@@ -53,7 +61,10 @@ public class Commands {
             new InstantCommand(() -> {
                 // move wrist to UP position when the slide has finished moving
                 robot.grip.setWrist(WristState.UP);
-    }));
+            }),
+            new WaitUntilCommand(()-> robot.grip.hasWristFinished())
+
+    );
 
     public SequentialCommandGroup getDownFromBasketCommand = new SequentialCommandGroup(
         new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
@@ -95,4 +106,59 @@ public class Commands {
 //            new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
 //            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
 //    );
+public SequentialCommandGroup getDown = new SequentialCommandGroup(
+        new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+        new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
+        new InstantCommand(() -> {
+            robot.grip.setClaw(ClawState.CLOSED);
+            robot.arm.setPivot(PivotState.MIDDLE);
+            robot.arm.setSlide(SlideState.IN);
+        }),
+        new WaitUntilCommand(() -> robot.arm.slideIsFinished),
+        new InstantCommand(() -> robot.arm.pivotSetpoint= Arm.pivotDownPosition+2.0),
+        new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition),
+        new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
+        new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
+);
+
+    public SequentialCommandGroup prepPickup = new SequentialCommandGroup(
+            new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+            new ParallelCommandGroup(
+                new SequentialCommandGroup(
+                        new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
+                        new WaitUntilCommand(() -> robot.grip.hasClawFinished())
+                ),
+                new SequentialCommandGroup(
+                    new InstantCommand(()-> robot.arm.moveSlide(2.0)),
+                    new WaitCommand(500)
+                )
+            )
+    );
+
+    public SequentialCommandGroup closeClaw = new SequentialCommandGroup(
+            new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
+            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
+    );
+
+    public SequentialCommandGroup openClaw = new SequentialCommandGroup(
+            new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
+            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
+    );
+
+    public static class followTrajectorySequence extends CommandBase {
+        public final TrajectorySequence trajectorySequence;
+        private Jeffery robot = Jeffery.getInstance();
+
+        public followTrajectorySequence(TrajectorySequence trajectorySequence) {
+            this.trajectorySequence = trajectorySequence;
+        }
+        @Override
+        public void execute() {
+            robot.odometry.followTrajectorySequenceAsync(trajectorySequence);
+        }
+        @Override
+        public boolean isFinished() {
+            return !robot.odometry.isBusy();
+        }
+    }
 }

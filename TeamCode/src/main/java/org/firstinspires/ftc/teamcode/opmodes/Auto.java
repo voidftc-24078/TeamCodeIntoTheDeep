@@ -4,6 +4,7 @@ import static java.lang.Math.toRadians;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
+import com.arcrobotics.ftclib.command.CommandBase;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.RepeatCommand;
@@ -143,69 +144,41 @@ public class Auto extends BaseOpMode {
                 .back(25)
                 .build();
 
-        SequentialCommandGroup getDown = new SequentialCommandGroup(
-                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
-                new InstantCommand(() -> {
-                    robot.grip.setClaw(ClawState.CLOSED);
-                    robot.arm.setPivot(PivotState.MIDDLE);
-                    robot.arm.setSlide(SlideState.IN);
-                }),
-                new WaitUntilCommand(() -> robot.arm.slideIsFinished),
-                new InstantCommand(() -> robot.arm.pivotSetpoint=Arm.pivotDownPosition+2.0),
-                new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition),
-                new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
-                new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
-        );
-
-        SequentialCommandGroup prepPickup = new SequentialCommandGroup(
-                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                new InstantCommand(()-> robot.arm.moveSlide(2.0)),
-                new WaitCommand(500)
-        );
-
-        SequentialCommandGroup closeClaw = new SequentialCommandGroup(
-                new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
-                new WaitUntilCommand(() -> robot.grip.hasClawFinished())
-        );
-
-        SequentialCommandGroup openClaw = new SequentialCommandGroup(
-                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
-                new WaitUntilCommand(() -> robot.grip.hasClawFinished())
-        );
-
-        SequentialCommandGroup cycle = new SequentialCommandGroup(
+        ParallelCommandGroup highBasket = new ParallelCommandGroup(
                 commands.goHighBasket,
-                new WaitCommand(1000),
-                getDown
-        );
-
-        ParallelCommandGroup goToHighBasket = new ParallelCommandGroup(
-                commands.goHighBasket,
-                new InstantCommand(() -> robot.odometry.followTrajectorySequence(toHighBasket))
+                new Commands.followTrajectorySequence(toHighBasket)
         );
 
         SequentialCommandGroup seq = new SequentialCommandGroup(
-                new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
                 new ParallelCommandGroup(
-                    new InstantCommand(() -> robot.odometry.followTrajectorySequence(getFirstSample)),
-                        prepPickup
+                        new Commands.followTrajectorySequence(getFirstSample),
+                        commands.prepPickup
                 ),
-                commands.waitOdo,
-                closeClaw,
-                goToHighBasket,
-                commands.waitOdo,
+                commands.closeClaw,
+                highBasket,
 //                new WaitCommand(1000),
-                openClaw,
+                commands.openClaw,
                 new ParallelCommandGroup(
-                        getDown,
-                        new InstantCommand(() -> robot.odometry.followTrajectorySequence(getNextSample))
+                        new SequentialCommandGroup(
+                            new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+                            new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
+                            new InstantCommand(() -> {
+                                robot.grip.setClaw(ClawState.CLOSED);
+                                robot.arm.setPivot(PivotState.MIDDLE);
+                                robot.arm.setSlide(SlideState.IN);
+                            }),
+                            new WaitUntilCommand(() -> robot.arm.slideIsFinished),
+                            new InstantCommand(() -> robot.arm.pivotSetpoint= Arm.pivotDownPosition+2.0),
+                            new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition),
+                            new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
+                            new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
+                        ),
+                        new Commands.followTrajectorySequence(getNextSample)
                 ),
-                commands.waitOdo,
-                closeClaw,
-                goToHighBasket,
-                commands.waitOdo,
-                getDown,
+                commands.closeClaw,
+                highBasket,
+                commands.openClaw,
+                commands.getDown,
                 new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
                 new InstantCommand(()-> robot.odometry.followTrajectorySequence(

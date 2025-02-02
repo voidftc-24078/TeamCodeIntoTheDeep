@@ -27,6 +27,7 @@ import java.util.List;
 public class Jeffery {
     OpMode opMode;
     public Telemetry telemetry;
+    private static Jeffery instance = null;
     private Telemetry.Item drivetrainTelemetry = null;
     public HardwareMap hwMap;
     public static final double encoderResolution = 1425.1;
@@ -60,6 +61,7 @@ public class Jeffery {
     private VoltageSensor batteryVoltageSensor;
 
     public void init() {
+        instance = this;
         telemetry = opMode.telemetry;
         telemetry.setMsTransmissionInterval(100);
         hwMap = opMode.hardwareMap;
@@ -152,4 +154,5 @@ public class Jeffery {
         odometry.update();
     }
 
+    public static synchronized Jeffery getInstance(){return instance;}
 }
