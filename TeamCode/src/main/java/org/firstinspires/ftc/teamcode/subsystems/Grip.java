@@ -16,9 +16,9 @@ public class Grip extends SubsystemBase {
 
     public static double clawOpenPosition=0.2;
     public static double clawClosePosition=0.0;
-    public static double wristDownPosition=0.45;
-    public static double wristUpPosition=0.0;
-    public static double wristDrivePosition=0.4;
+    public static double wristDownPosition=0.8;
+    public static double wristUpPosition=0.2;
+    public static double wristDrivePosition=0.5;
     // seconds
     public static long wristSpeed=1000;
     // ms
