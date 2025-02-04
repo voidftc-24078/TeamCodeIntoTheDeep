@@ -146,12 +146,12 @@ public class Auto extends BaseOpMode {
 
         ParallelCommandGroup highBasket = new ParallelCommandGroup(
                 commands.goHighBasket,
-                new Commands.followTrajectorySequence(toHighBasket)
+                new Commands.FollowTrajectorySequence(toHighBasket)
         );
 
         SequentialCommandGroup seq = new SequentialCommandGroup(
                 new ParallelCommandGroup(
-                        new Commands.followTrajectorySequence(getFirstSample),
+                        new Commands.FollowTrajectorySequence(getFirstSample),
                         commands.prepPickup
                 ),
                 commands.closeClaw,
@@ -173,7 +173,7 @@ public class Auto extends BaseOpMode {
                             new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
                             new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
                         ),
-                        new Commands.followTrajectorySequence(getNextSample)
+                        new Commands.FollowTrajectorySequence(getNextSample)
                 ),
                 commands.closeClaw,
                 highBasket,
@@ -181,12 +181,11 @@ public class Auto extends BaseOpMode {
                 commands.getDown,
                 new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
-                new InstantCommand(()-> robot.odometry.followTrajectorySequence(
-                    robot.odometry.trajectorySequenceBuilder(backFacingBasket)
+                new Commands.FollowTrajectorySequence(robot.odometry.trajectorySequenceBuilder(backFacingBasket)
                             .resetAccelConstraint()
                             .lineToSplineHeading(new Pose2d(backFacingBasket.getX()-5, backFacingBasket.getY()+5, toRadians(270)))
                             .lineToSplineHeading(new Pose2d(-52,backFacingBasket.getY()+5, toRadians(0.0)))
-                            .build()))
+                            .build())
 //                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
 //                new WaitCommand(2000),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),

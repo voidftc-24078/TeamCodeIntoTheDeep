@@ -1,9 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.roadrunner.trajectory.Trajectory;
+import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.CommandBase;
+import com.arcrobotics.ftclib.command.FunctionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
+import com.arcrobotics.ftclib.command.Subsystem;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
@@ -17,6 +21,9 @@ import org.firstinspires.ftc.teamcode.subsystems.Arm;
 import org.firstinspires.ftc.teamcode.subsystems.Grip;
 import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class Commands {
     Jeffery robot;
@@ -145,20 +152,53 @@ public SequentialCommandGroup getDown = new SequentialCommandGroup(
             new WaitUntilCommand(() -> robot.grip.hasClawFinished())
     );
 
-    public static class followTrajectorySequence extends CommandBase {
+    public static class FollowTrajectorySequence extends CommandBase {
         public final TrajectorySequence trajectorySequence;
         private Jeffery robot = Jeffery.getInstance();
 
-        public followTrajectorySequence(TrajectorySequence trajectorySequence) {
+        public FollowTrajectorySequence(TrajectorySequence trajectorySequence) {
             this.trajectorySequence = trajectorySequence;
         }
+
         @Override
-        public void execute() {
+        public void initialize() {
             robot.odometry.followTrajectorySequenceAsync(trajectorySequence);
         }
+
         @Override
-        public boolean isFinished() {
+        public void execute(){
+            robot.odometry.update();
+        }
+
+        @Override
+        public boolean isFinished(){
             return !robot.odometry.isBusy();
         }
+
+    }
+
+    public static class FollowTrajectory extends CommandBase {
+        public final Trajectory trajectory;
+        private Jeffery robot = Jeffery.getInstance();
+
+        public FollowTrajectory(Trajectory trajectory) {
+            this.trajectory = trajectory;
+        }
+
+        @Override
+        public void initialize() {
+            robot.odometry.followTrajectoryAsync(trajectory);
+        }
+
+        @Override
+        public void execute(){
+            robot.odometry.update();
+        }
+
+        @Override
+        public boolean isFinished(){
+            return !robot.odometry.isBusy();
+        }
+
     }
 }
