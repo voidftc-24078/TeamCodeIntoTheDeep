@@ -123,9 +123,7 @@ public SequentialCommandGroup getDown = new SequentialCommandGroup(
         }),
         new WaitUntilCommand(() -> robot.arm.slideIsFinished),
         new InstantCommand(() -> robot.arm.pivotSetpoint= Arm.pivotDownPosition+2.0),
-        new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition),
-        new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
-        new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
+        new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition)
 );
 
     public SequentialCommandGroup prepPickup = new SequentialCommandGroup(
