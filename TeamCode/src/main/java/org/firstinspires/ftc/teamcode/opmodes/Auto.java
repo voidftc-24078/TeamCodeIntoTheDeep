@@ -58,7 +58,7 @@ public class Auto extends BaseOpMode {
         commands = new Commands(robot,driver,slideAdjustSpeed);
         commandScheduler.schedule(commands.initCommand);
 
-        Pose2d backFacingBasket = new Pose2d(57, 55, toRadians(225));
+        Pose2d backFacingBasket = new Pose2d(56, 54, toRadians(225));
         Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+9.5,
@@ -139,8 +139,10 @@ public class Auto extends BaseOpMode {
 //                .build();
         TrajectorySequence park = robot.odometry.trajectorySequenceBuilder(backFacingBasket)
                 // park
+                .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
                 .lineToSplineHeading(infrontOfParkPose)
                 .back(32)
+                .resetAccelConstraint()
                 .build();
 
         ParallelCommandGroup highBasket = new ParallelCommandGroup(
@@ -176,10 +178,23 @@ public class Auto extends BaseOpMode {
                 ),
                 commands.closeClaw,
                 highBasket,
+//                commands.openClaw,
                 commands.openClaw,
-                commands.getDown,
-                commands.openClaw,
-                new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
+                new ParallelCommandGroup(
+                        new SequentialCommandGroup(
+                            new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+                            new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
+                            new InstantCommand(() -> {
+                                robot.grip.setClaw(ClawState.CLOSED);
+                                robot.arm.movePivot(Arm.pivotUpPosition -2.0);
+                                robot.arm.setSlide(SlideState.IN);
+                            }),
+                            new WaitUntilCommand(() -> robot.arm.slideIsFinished)
+                        ),
+                        new Commands.FollowTrajectorySequence(park)
+                )
+
+//                commands.openClaw,
 //                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),
 //                new WaitCommand(2000),
 //                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
@@ -197,9 +212,8 @@ public class Auto extends BaseOpMode {
 //                new WaitUntilCommand(() -> robot.grip.hasClawFinished()),
 //                new InstantCommand(() -> robot.odometry.followTrajectorySequence(hangSpecimen)),
 //                commands.waitOdo,
-                new InstantCommand(() -> robot.arm.setPivot(PivotState.DEPOSITBACK)),
-                new Commands.FollowTrajectorySequence(park),
-                new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
+//                new InstantCommand(() -> robot.arm.setPivot(PivotState.DEPOSITBACK)),
+//                new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
         );
 
         telemetry.addLine("hello!!");

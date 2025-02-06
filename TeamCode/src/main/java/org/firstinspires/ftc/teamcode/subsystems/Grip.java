@@ -20,9 +20,9 @@ public class Grip extends SubsystemBase {
     public static double wristUpPosition=0.2;
     public static double wristDrivePosition=0.5;
     // seconds
-    public static long wristSpeed=1000;
+    public static long wristSpeed=600;
     // ms
-    public static long clawSpeed=600;
+    public static long clawSpeed=200;
     
     Servo clawServo;
     Servo wristServo;
