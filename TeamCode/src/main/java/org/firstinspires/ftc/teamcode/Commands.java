@@ -1,13 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.roadrunner.trajectory.Trajectory;
-import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.CommandBase;
-import com.arcrobotics.ftclib.command.FunctionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
-import com.arcrobotics.ftclib.command.Subsystem;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
@@ -18,12 +15,7 @@ import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.SlideState;
 import org.firstinspires.ftc.teamcode.states.WristState;
 import org.firstinspires.ftc.teamcode.subsystems.Arm;
-import org.firstinspires.ftc.teamcode.subsystems.Grip;
-import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence;
-
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 
 public class Commands {
     Jeffery robot;
@@ -134,7 +126,7 @@ public SequentialCommandGroup getDown = new SequentialCommandGroup(
                         new WaitUntilCommand(() -> robot.grip.hasClawFinished())
                 ),
                 new SequentialCommandGroup(
-                    new InstantCommand(()-> robot.arm.moveSlide(2.0)),
+                    new InstantCommand(()-> robot.arm.moveSlide(2.5)),
                     new WaitCommand(500)
                 )
             )

@@ -15,6 +15,7 @@ import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.Commands;
+import org.firstinspires.ftc.teamcode.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.states.Alliance;
 import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.PivotState;
@@ -58,11 +59,11 @@ public class Auto extends BaseOpMode {
         commands = new Commands(robot,driver,slideAdjustSpeed);
         commandScheduler.schedule(commands.initCommand);
 
-        Pose2d backFacingBasket = new Pose2d(56, 54, toRadians(225));
+        Pose2d backFacingBasket = new Pose2d(52, 52, toRadians(225));
         Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+9.5,
-                firstSamplePos.getY()-5
+                firstSamplePos.getY()-3.5
         );
         Vector2d chamberPos = new Vector2d(0,32);
         Vector2d aboveFirstSamplePos = new Vector2d(firstSamplePos.getX(), 40);
@@ -94,9 +95,10 @@ public class Auto extends BaseOpMode {
                         backFacingBasket.getY()-5,
                         forwardDir
                 ))
-                .setAccelConstraint(Odometry.getAccelerationConstraint(50.0))
+                .setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
+                .setVelConstraint(Odometry.getVelocityConstraint(20.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
                 .lineToConstantHeading(secondSamplePos)
-                .resetAccelConstraint()
+                .resetConstraints()
                 .build();
 //                        .lineToSplineHeading(new Pose2d(50,12,Math.toRadians(0)))
 //                        .forward(5)
@@ -139,10 +141,11 @@ public class Auto extends BaseOpMode {
 //                .build();
         TrajectorySequence park = robot.odometry.trajectorySequenceBuilder(backFacingBasket)
                 // park
-                .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
+                .setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
+                .setVelConstraint(Odometry.getVelocityConstraint(50.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
                 .lineToSplineHeading(infrontOfParkPose)
+                .resetConstraints()
                 .back(32)
-                .resetAccelConstraint()
                 .build();
 
         ParallelCommandGroup highBasket = new ParallelCommandGroup(
@@ -169,8 +172,8 @@ public class Auto extends BaseOpMode {
                                     robot.arm.setSlide(SlideState.IN);
                                 }),
                                 new WaitUntilCommand(() -> robot.arm.slideIsFinished),
-                                new InstantCommand(() -> robot.arm.pivotSetpoint= Arm.pivotDownPosition+2.0),
-                                new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition),
+                                new InstantCommand(() -> robot.arm.setPivot(PivotState.DOWN)),
+                                new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition+5.0),
                                 new InstantCommand(()-> robot.grip.setClaw(ClawState.OPEN)),
                                 new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
                         ),
@@ -186,13 +189,14 @@ public class Auto extends BaseOpMode {
                             new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
                             new InstantCommand(() -> {
                                 robot.grip.setClaw(ClawState.CLOSED);
-                                robot.arm.movePivot(Arm.pivotUpPosition -2.0);
+                                robot.arm.setPivot(PivotState.MIDDLE);
                                 robot.arm.setSlide(SlideState.IN);
                             }),
                             new WaitUntilCommand(() -> robot.arm.slideIsFinished)
                         ),
                         new Commands.FollowTrajectorySequence(park)
-                )
+                ),
+                new InstantCommand(() -> robot.arm.movePivot(Arm.pivotUpPosition -2.0))
 
 //                commands.openClaw,
 //                new InstantCommand(() -> robot.odometry.followTrajectory(goToFirstBlueSample)),

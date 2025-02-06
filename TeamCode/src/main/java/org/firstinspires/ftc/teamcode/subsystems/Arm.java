@@ -20,7 +20,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 @Config
 public class Arm extends SubsystemBase {
     public static double pivotDownPosition = 0.0;
-    public static double pivotUpPosition = 110.0;
+    public static double pivotUpPosition = 115.0;
     public static double slideOutPosition = 19.8;
     public static double slideInPosition = 0.0;
 
@@ -48,6 +48,7 @@ public class Arm extends SubsystemBase {
     public TouchSensor endStop;
 
     public double pivotOffset = 0.0;
+    public boolean isEnabled = true;
 
     public boolean slideIsFinished = true;
     public boolean pivotIsFinished = true;
@@ -89,10 +90,15 @@ public class Arm extends SubsystemBase {
     public double slideSetpoint = 0.0;
 
     public SequentialCommandGroup resetArm = new SequentialCommandGroup(
-            new InstantCommand(() -> pivot.setPower(-1)),
+            new InstantCommand(() -> {
+                isEnabled = false;
+                pivot.setPower(-1);
+            }),
             new WaitUntilCommand(()-> endStop.isPressed()),
             new InstantCommand(() -> {
                 pivotOffset = pivot.getCurrentPosition();
+                pivot.setPower(0);
+                isEnabled = true;
             })
     );
 
@@ -196,10 +202,13 @@ public class Arm extends SubsystemBase {
         // circumference of a circle is pi*diameter
         slidePosition = (slideTicks/1425.1)*spoolDiameter*PI; // [inches]
         slide.setPower(slidePid.calculate(slidePosition,slideSetpoint));
-        double pivotTicks = pivot.getCurrentPosition() + pivotOffset;
+        double pivotTicks = pivot.getCurrentPosition() - pivotOffset;
         // get pivot position in degrees; also multiplying by 5 because 100:20 (5:1) ratio on the pivot gearbox.
         pivotPosition = ((pivotTicks/2786.2)/5.0)*360.0; // [degrees]
-        pivot.setPower(pivotPid.calculate(pivotPosition,pivotSetpoint));
+
+        if(isEnabled) {
+            pivot.setPower(pivotPid.calculate(pivotPosition, pivotSetpoint));
+        }
 
         pivotIsFinished = Math.abs(pivotPid.getPositionError()) <= pivotTolerance;
         slideIsFinished = Math.abs(slidePid.getPositionError()) <= slideTolerance;
@@ -212,6 +221,7 @@ public class Arm extends SubsystemBase {
         telemetry.addData("pivot position", pivotPosition);
         telemetry.addData("pivotIsFinished", pivotIsFinished);
         telemetry.addData("slideIsFinished", slideIsFinished);
+        telemetry.addData("pivot offset", pivotOffset);
     }
     public void loop() {
         periodic();
