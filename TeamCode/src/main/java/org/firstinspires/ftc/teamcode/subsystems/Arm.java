@@ -3,11 +3,15 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static java.lang.Math.PI;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.SubsystemBase;
+import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 
 import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.SlideState;
@@ -41,6 +45,9 @@ public class Arm extends SubsystemBase {
     public Servo wrist;
     public Servo claw;
     private Telemetry telemetry;
+    public TouchSensor endStop;
+
+    public double pivotOffset = 0.0;
 
     public boolean slideIsFinished = true;
     public boolean pivotIsFinished = true;
@@ -50,13 +57,15 @@ public class Arm extends SubsystemBase {
 
     double spoolDiameter = 1.50394; // 3421-0014-0060 diameter [in]
     public Arm (
-            DcMotorEx Slide,
-            DcMotorEx Pivot,
-            Telemetry Telemetry
+            DcMotorEx slide,
+            DcMotorEx pivot,
+            Telemetry telemetry,
+            TouchSensor endStop
     ) {
-        slide=Slide;
-        pivot=Pivot;
-        telemetry=Telemetry;
+        this.slide=slide;
+        this.pivot=pivot;
+        this.telemetry=telemetry;
+        this.endStop=endStop;
     }
 
     @Config
@@ -78,6 +87,14 @@ public class Arm extends SubsystemBase {
 
     public double pivotSetpoint = 0.0;
     public double slideSetpoint = 0.0;
+
+    public SequentialCommandGroup resetArm = new SequentialCommandGroup(
+            new InstantCommand(() -> pivot.setPower(-1)),
+            new WaitUntilCommand(()-> endStop.isPressed()),
+            new InstantCommand(() -> {
+                pivotOffset = pivot.getCurrentPosition();
+            })
+    );
 
     public void init() {
         slide.setPower(0);
@@ -179,7 +196,7 @@ public class Arm extends SubsystemBase {
         // circumference of a circle is pi*diameter
         slidePosition = (slideTicks/1425.1)*spoolDiameter*PI; // [inches]
         slide.setPower(slidePid.calculate(slidePosition,slideSetpoint));
-        double pivotTicks = pivot.getCurrentPosition();
+        double pivotTicks = pivot.getCurrentPosition() + pivotOffset;
         // get pivot position in degrees; also multiplying by 5 because 100:20 (5:1) ratio on the pivot gearbox.
         pivotPosition = ((pivotTicks/2786.2)/5.0)*360.0; // [degrees]
         pivot.setPower(pivotPid.calculate(pivotPosition,pivotSetpoint));

@@ -57,7 +57,7 @@ public class TeleopITD extends BaseOpMode {
     }
     @Override
     public void start() {
-        commandScheduler.schedule(commands.initCommand);
+        commandScheduler.schedule(robot.arm.resetArm.andThen(commands.initCommand));
     }
     @Override
     public void periodic() {

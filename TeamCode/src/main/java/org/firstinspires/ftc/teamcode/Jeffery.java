@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
@@ -47,7 +48,7 @@ public class Jeffery {
     private List<DcMotorEx> motors;
 
     public DcMotorEx leftLift, rightLift;
-
+    public TouchSensor armEndStop;
     // Subsystems
     public Arm arm;
     public Drivetrain drivetrain;
@@ -135,8 +136,11 @@ public class Jeffery {
         // IMU
         IMU = hwMap.get(IMU.class, "imu");
 
+        // Touch sensor
+        armEndStop = hwMap.get(TouchSensor.class, "armEndStop");
+
         // Subsystems
-        arm = new Arm(slideMotor, pivotMotor,opMode.telemetry);
+        arm = new Arm(slideMotor, pivotMotor,opMode.telemetry, armEndStop);
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
         grip = new Grip(clawServo,wristServo,telemetry,arm);
