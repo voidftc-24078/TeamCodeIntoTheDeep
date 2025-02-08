@@ -63,7 +63,7 @@ public class Auto extends BaseOpMode {
         Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+9.5,
-                firstSamplePos.getY()-3.5
+                firstSamplePos.getY()
         );
         Vector2d chamberPos = new Vector2d(0,32);
         Vector2d aboveFirstSamplePos = new Vector2d(firstSamplePos.getX(), 40);
@@ -141,10 +141,10 @@ public class Auto extends BaseOpMode {
 //                .build();
         TrajectorySequence park = robot.odometry.trajectorySequenceBuilder(backFacingBasket)
                 // park
-                .setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
-                .setVelConstraint(Odometry.getVelocityConstraint(50.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
+//                .setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
+//                .setVelConstraint(Odometry.getVelocityConstraint(50.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
                 .lineToSplineHeading(infrontOfParkPose)
-                .resetConstraints()
+//                .resetConstraints()
                 .back(32)
                 .build();
 
@@ -161,15 +161,16 @@ public class Auto extends BaseOpMode {
                 commands.closeClaw,
                 highBasket,
                 commands.openClaw,
+                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+                new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
+                new InstantCommand(() -> {
+                    robot.grip.setClaw(ClawState.CLOSED);
+                    robot.arm.setPivot(PivotState.MIDDLE);
+                    robot.arm.moveSlide(2.5);
+                }),
+                new WaitCommand(500),
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
-                                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                                new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
-                                new InstantCommand(() -> {
-                                    robot.grip.setClaw(ClawState.CLOSED);
-                                    robot.arm.setPivot(PivotState.MIDDLE);
-                                    robot.arm.setSlide(SlideState.IN);
-                                }),
                                 new WaitUntilCommand(() -> robot.arm.slideIsFinished),
                                 new InstantCommand(() -> robot.arm.setPivot(PivotState.DOWN)),
                                 new WaitUntilCommand(()-> robot.arm.pivotPosition<=Arm.pivotHorizontalPosition+5.0),
@@ -182,19 +183,15 @@ public class Auto extends BaseOpMode {
                 highBasket,
 //                commands.openClaw,
                 commands.openClaw,
-                new ParallelCommandGroup(
-                        new SequentialCommandGroup(
-                            new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
-                            new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
-                            new InstantCommand(() -> {
-                                robot.grip.setClaw(ClawState.CLOSED);
-                                robot.arm.setPivot(PivotState.MIDDLE);
-                                robot.arm.setSlide(SlideState.IN);
-                            }),
-                            new WaitUntilCommand(() -> robot.arm.slideIsFinished)
-                        ),
-                        new Commands.FollowTrajectorySequence(park)
-                ),
+                new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
+                new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
+                new InstantCommand(() -> {
+                    robot.grip.setClaw(ClawState.CLOSED);
+                    robot.arm.setPivot(PivotState.MIDDLE);
+                    robot.arm.setSlide(SlideState.IN);
+                }),
+                new WaitUntilCommand(() -> robot.arm.slideIsFinished),
+                new Commands.FollowTrajectorySequence(park),
                 new InstantCommand(() -> robot.arm.movePivot(Arm.pivotUpPosition -2.0))
 
 //                commands.openClaw,

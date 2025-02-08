@@ -29,6 +29,7 @@ public class TeleopITD extends BaseOpMode {
         Button lb = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
         Button back = new GamepadButton(driver, GamepadKeys.Button.BACK);
         Button start = new GamepadButton(driver, GamepadKeys.Button.START);
+        Button rightStickClick = new GamepadButton(driver,GamepadKeys.Button.RIGHT_STICK_BUTTON);
         aButton.toggleWhenActive(
                 new InstantCommand(() -> robot.grip.setWrist(WristState.UP)),
                 new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN))
@@ -54,6 +55,10 @@ public class TeleopITD extends BaseOpMode {
         back.whenHeld(new InstantCommand(() -> robot.hang.setPower(-1)));
         start.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
         back.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
+        rightStickClick.toggleWhenActive(
+                commands.readyHangSpecimen,
+                commands.hangSpecimen
+        );
     }
     @Override
     public void start() {

@@ -21,7 +21,7 @@ public class MeepMeepTesting {
         Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+9.5,
-                firstSamplePos.getY()-3.5
+                firstSamplePos.getY()
         );
         Vector2d chamberPos = new Vector2d(0,32);
         Vector2d aboveFirstSamplePos = new Vector2d(firstSamplePos.getX(), 40);

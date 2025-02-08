@@ -42,7 +42,7 @@ public class Commands {
     public InstantCommand initCommand = new InstantCommand(() -> {
         robot.arm.setPivot(PivotState.DOWN);
         robot.arm.setSlide(SlideState.IN);
-        robot.grip.setWrist(WristState.DRIVE);
+        robot.grip.setWrist(WristState.DOWN);
         robot.grip.setClaw(ClawState.CLOSED);
     });
 
@@ -140,6 +140,22 @@ public SequentialCommandGroup getDown = new SequentialCommandGroup(
     public SequentialCommandGroup openClaw = new SequentialCommandGroup(
             new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
             new WaitUntilCommand(() -> robot.grip.hasClawFinished())
+    );
+
+    public SequentialCommandGroup readyHangSpecimen = new SequentialCommandGroup(
+            new InstantCommand(() -> {
+                robot.arm.movePivot(48.5);
+                robot.arm.moveSlide(9.47);
+                robot.grip.setWrist(WristState.DOWN);
+                robot.grip.setClaw(ClawState.CLOSED);
+            }),
+            new WaitUntilCommand(() -> isBusy(robot))
+    );
+
+    public SequentialCommandGroup hangSpecimen = new SequentialCommandGroup(
+            new InstantCommand(() -> robot.arm.movePivot(100)),
+            new WaitUntilCommand(() -> robot.arm.pivotIsFinished),
+            openClaw
     );
 
     public static class FollowTrajectorySequence extends CommandBase {
