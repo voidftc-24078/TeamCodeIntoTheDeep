@@ -160,7 +160,6 @@ public class Auto extends BaseOpMode {
                 ),
                 commands.closeClaw,
                 highBasket,
-//                new WaitCommand(1000),
                 commands.openClaw,
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(

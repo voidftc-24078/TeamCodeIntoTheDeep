@@ -15,25 +15,24 @@ public class MeepMeepTesting {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(800);
 
-        Pose2d initPose=new Pose2d(35.5,62,toRadians(270));
+        Pose2d initPose=new Pose2d(35.5,60,toRadians(270));
 
-        Pose2d backFacingBasket = new Pose2d(57, 55, toRadians(225));
+        Pose2d backFacingBasket = new Pose2d(52, 52, toRadians(225));
         Vector2d firstSamplePos = new Vector2d(50, 34.5);
         Vector2d secondSamplePos = new Vector2d(
-                firstSamplePos.getX()+12,
-                firstSamplePos.getY()
+                firstSamplePos.getX()+9.5,
+                firstSamplePos.getY()-3.5
         );
         Vector2d chamberPos = new Vector2d(0,32);
         Vector2d aboveFirstSamplePos = new Vector2d(firstSamplePos.getX(), 40);
-        Pose2d infrontOfParkPose = new Pose2d(55,11,Math.toRadians(0));
+        Pose2d infrontOfParkPose = new Pose2d(55,8,toRadians(0));
         double forwardDir = toRadians(270);
         RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
                 .setConstraints(98.7894836, 98.7894836, Math.toRadians(180), Math.toRadians(180), 12.22)
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(initPose)
-                        .strafeTo(new Vector2d(56, initPose.getY()-1))
+                        .strafeTo(new Vector2d(56, initPose.getY()-2))
                         .strafeRight(8)
-                        .strafeTo(aboveFirstSamplePos)
                         .strafeTo(firstSamplePos)
                         .lineToSplineHeading(backFacingBasket)
                         .lineToSplineHeading(new Pose2d(
@@ -43,6 +42,8 @@ public class MeepMeepTesting {
                         ))
                         .lineToConstantHeading(secondSamplePos)
                         .lineToSplineHeading(backFacingBasket)
+                        .lineToSplineHeading(infrontOfParkPose)
+                        .back(32)
                         .build());
 
 
