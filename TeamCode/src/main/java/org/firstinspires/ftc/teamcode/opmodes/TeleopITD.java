@@ -55,9 +55,9 @@ public class TeleopITD extends BaseOpMode {
         back.whenHeld(new InstantCommand(() -> robot.hang.setPower(-1)));
         start.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
         back.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
-        rightStickClick.toggleWhenActive(
-                commands.readyHangSpecimen,
-                commands.hangSpecimen
+        rightStickClick.whenPressed(
+                commands.readyHangSpecimen
+//                commands.hangSpecimen
         );
     }
     @Override

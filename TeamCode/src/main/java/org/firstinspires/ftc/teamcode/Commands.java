@@ -76,7 +76,9 @@ public class Commands {
             robot.arm.setSlide(SlideState.IN);
         }),
         new WaitUntilCommand(() -> robot.arm.slideIsFinished),
-        new InstantCommand(() -> robot.arm.setPivot(PivotState.HORIZONTAL))
+        new InstantCommand(() -> robot.arm.setPivot(PivotState.HORIZONTAL)),
+        new InstantCommand(() -> robot.arm.setPivot(PivotState.DOWN)),
+        new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
     );
 
     public InstantCommand intakeCommand = new InstantCommand(() -> {
@@ -144,8 +146,8 @@ public SequentialCommandGroup getDown = new SequentialCommandGroup(
 
     public SequentialCommandGroup readyHangSpecimen = new SequentialCommandGroup(
             new InstantCommand(() -> {
-                robot.arm.movePivot(48.5);
-                robot.arm.moveSlide(9.47);
+                robot.arm.movePivot(79);
+                robot.arm.moveSlide(14.1322);
                 robot.grip.setWrist(WristState.DOWN);
                 robot.grip.setClaw(ClawState.CLOSED);
             }),
