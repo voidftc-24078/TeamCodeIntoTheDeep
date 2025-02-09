@@ -155,7 +155,8 @@ public SequentialCommandGroup getDown = new SequentialCommandGroup(
     public SequentialCommandGroup hangSpecimen = new SequentialCommandGroup(
             new InstantCommand(() -> robot.arm.movePivot(100)),
             new WaitUntilCommand(() -> robot.arm.pivotIsFinished),
-            openClaw
+            new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
+            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
     );
 
     public static class FollowTrajectorySequence extends CommandBase {
