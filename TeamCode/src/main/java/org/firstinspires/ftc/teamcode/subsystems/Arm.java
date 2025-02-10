@@ -37,7 +37,7 @@ public class Arm extends SubsystemBase {
     public static double pivotHighChamberPosition = 48.0;
 
     public static double pivotTolerance = 1.0;
-    public static double slideTolerance = 0.5;
+    public static double slideTolerance = 2.0;
 
     // create arm object and initialize it.
     public DcMotorEx slide;

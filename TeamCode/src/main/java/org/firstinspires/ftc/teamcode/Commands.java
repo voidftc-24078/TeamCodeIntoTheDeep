@@ -77,7 +77,7 @@ public class Commands {
         }),
         new WaitUntilCommand(() -> robot.arm.slideIsFinished),
         new InstantCommand(() -> robot.arm.setPivot(PivotState.HORIZONTAL)),
-        new InstantCommand(() -> robot.arm.setPivot(PivotState.DOWN)),
+//        new InstantCommand(() -> robot.arm.setPivot(PivotState.DOWN)),
         new WaitUntilCommand(() -> robot.arm.pivotIsFinished)
     );
 
