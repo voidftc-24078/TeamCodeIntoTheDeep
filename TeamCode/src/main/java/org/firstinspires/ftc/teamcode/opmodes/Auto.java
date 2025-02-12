@@ -33,16 +33,16 @@ public class Auto extends BaseOpMode {
     Alliance alliance;
     Side side;
     public Auto (
-            Alliance Alliance,
-            Side Side
+            Alliance alliance,
+            Side side
     ){
-        alliance = Alliance;
-        side = Side;
+        this.alliance = alliance;
+        this.side = side;
     }
     @Override
     public void initialize() {
         autonomous=true;
-        commands = new Commands(robot,driver,slideAdjustSpeed);
+        commands = new Commands(driver,slideAdjustSpeed);
         if (side == Side.LEFT){
             initPose=new Pose2d(35.5,60,toRadians(270));
         }
@@ -56,11 +56,11 @@ public class Auto extends BaseOpMode {
 
     @Override
     public void start() {
-        commands = new Commands(robot,driver,slideAdjustSpeed);
-        commandScheduler.schedule(commands.initCommand);
+        commands = new Commands(driver,slideAdjustSpeed);
+        commandScheduler.schedule(commands.initCommand());
 
         Pose2d backFacingBasket = new Pose2d(52, 52, toRadians(225));
-        Vector2d firstSamplePos = new Vector2d(50, 34.5);
+        Vector2d firstSamplePos = new Vector2d(50, 35);
         Vector2d secondSamplePos = new Vector2d(
                 firstSamplePos.getX()+9.5,
                 firstSamplePos.getY()
@@ -149,18 +149,18 @@ public class Auto extends BaseOpMode {
                 .build();
 
         ParallelCommandGroup highBasket = new ParallelCommandGroup(
-                commands.goHighBasket,
+                commands.goHighBasket(),
                 new Commands.FollowTrajectorySequence(toHighBasket)
         );
 
         SequentialCommandGroup seq = new SequentialCommandGroup(
                 new ParallelCommandGroup(
                         new Commands.FollowTrajectorySequence(getFirstSample),
-                        commands.prepPickup
+                        commands.prepPickup()
                 ),
-                commands.closeClaw,
+                commands.closeClaw(),
                 highBasket,
-                commands.openClaw,
+                commands.openClaw(),
                 new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
                 new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
                 new InstantCommand(() -> {
@@ -179,10 +179,10 @@ public class Auto extends BaseOpMode {
                         ),
                         new Commands.FollowTrajectorySequence(getNextSample)
                 ),
-                commands.closeClaw,
+                commands.closeClaw(),
                 highBasket,
 //                commands.openClaw,
-                commands.openClaw,
+                commands.openClaw(),
                 new InstantCommand(() -> robot.grip.setWrist(WristState.DOWN)),
                 new WaitUntilCommand(() -> robot.grip.hasWristFinished()),
                 new InstantCommand(() -> {

@@ -30,7 +30,7 @@ public class AutoTest2 extends BaseOpMode {    public double initHeading;
     @Override
     public void initialize() {
         autonomous=true;
-        commands = new Commands(robot,driver,slideAdjustSpeed);
+        commands = new Commands(driver,slideAdjustSpeed);
         if (side == Side.LEFT){
             initPose=new Pose2d(36,62,toRadians(270));
         }
@@ -45,8 +45,8 @@ public class AutoTest2 extends BaseOpMode {    public double initHeading;
     @Override
     public void start() {
         Pose2d endPose= new Pose2d(0, 56, Math.toRadians(90));
-        commands = new Commands(robot,driver,slideAdjustSpeed);
-        commandScheduler.schedule(commands.initCommand);
+        commands = new Commands(driver,slideAdjustSpeed);
+        commandScheduler.schedule(commands.initCommand());
 
         Trajectory circleField = robot.odometry.trajectoryBuilder(initPose)
                 .lineToConstantHeading(new Vector2d(initPose.getX(), -32))
@@ -58,16 +58,16 @@ public class AutoTest2 extends BaseOpMode {    public double initHeading;
 
         SequentialCommandGroup seq = new SequentialCommandGroup(
                 new InstantCommand(()-> robot.odometry.followTrajectory(circleField)),
-                commands.waitOdo,
+                commands.waitOdo(),
                 new ParallelCommandGroup(
-                        commands.intakeCommand,
+                        commands.intakeCommand(),
                         new InstantCommand(() -> robot.odometry.followTrajectory(
                                 robot.odometry.trajectoryBuilder(endPose)
                                         .back(25)
                                         .build()
                         ))
                 ),
-                commands.waitOdo
+                commands.waitOdo()
         );
 
         commandScheduler.schedule(seq);

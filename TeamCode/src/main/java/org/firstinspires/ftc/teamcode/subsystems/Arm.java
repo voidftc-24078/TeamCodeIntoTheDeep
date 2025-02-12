@@ -132,6 +132,8 @@ public class Arm extends SubsystemBase {
             case HIGHCHAMBER:
                 pivotSetpoint = pivotHighChamberPosition;
                 break;
+            case UP:
+                pivotSetpoint = pivotUpPosition;
         }
     }
 
@@ -197,7 +199,7 @@ public class Arm extends SubsystemBase {
     
     @Override
     public void periodic() {
-        double slideTicks = slide.getCurrentPosition();
+        double slideTicks = -slide.getCurrentPosition();
         // unwrap the spool to get extension position to compare to
         // circumference of a circle is pi*diameter
         slidePosition = (slideTicks/1425.1)*spoolDiameter*PI; // [inches]
