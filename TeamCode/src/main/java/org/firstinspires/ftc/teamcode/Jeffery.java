@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -19,6 +21,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Hang;
 import org.firstinspires.ftc.teamcode.subsystems.Imu;
 import org.firstinspires.ftc.teamcode.subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.util.AbsoluteAnalogEncoder;
 import org.firstinspires.ftc.teamcode.util.Encoder;
 import org.firstinspires.ftc.teamcode.util.LynxModuleUtil;
 
@@ -38,7 +41,7 @@ public class Jeffery {
     }
     public DcMotorEx slideMotor;
     public DcMotorEx pivotMotor;
-    public Servo wristServo;
+    public CRServo wristCRServo;
     public Servo clawServo;
 
     public DcMotorEx fl, fr, bl, br;
@@ -59,6 +62,9 @@ public class Jeffery {
 
     public IMU IMU;
 
+    public AnalogInput wristAnalog;
+    public AbsoluteAnalogEncoder wristEncoder;
+
     private VoltageSensor batteryVoltageSensor;
 
     public void init() {
@@ -70,8 +76,11 @@ public class Jeffery {
         // Arm
         slideMotor = hwMap.get(DcMotorEx.class, "slide");
         pivotMotor = hwMap.get(DcMotorEx.class, "pivot");
-        wristServo = hwMap.get(Servo .class, "wrist");
+        wristCRServo = hwMap.get(CRServo.class, "wrist");
         clawServo = hwMap.get(Servo.class, "claw");
+
+        wristAnalog = hwMap.get(AnalogInput.class, "wristAnalog");
+        wristEncoder = new AbsoluteAnalogEncoder(wristAnalog);
 
         slideMotor.setDirection(DcMotor.Direction.REVERSE);
         pivotMotor.setDirection(DcMotor.Direction.REVERSE);
@@ -143,12 +152,13 @@ public class Jeffery {
         arm = new Arm(slideMotor, pivotMotor,opMode.telemetry, armEndStop);
         imu = new Imu(IMU, opMode.telemetry);
         drivetrain = new Drivetrain(fl,fr,bl,br,encoderResolution,drivetrainTelemetry,imu);
-        grip = new Grip(clawServo,wristServo,telemetry,arm);
+        grip = new Grip(clawServo, wristCRServo, telemetry, arm, wristEncoder);
         odometry = new Odometry(hwMap,fl,fr,bl,br,batteryVoltageSensor, xodo_l, xodo_r,yodo);
         hang = new Hang(leftLift, rightLift, telemetry);
 
         // Init Subsystems
         arm.init();
+        grip.init();
         imu.init();
         drivetrain.init();
         hang.init();

@@ -2,12 +2,15 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
+import com.arcrobotics.ftclib.controller.PIDController;
 import com.arcrobotics.ftclib.util.Timing;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.WristState;
+import org.firstinspires.ftc.teamcode.util.AbsoluteAnalogEncoder;
 
 import java.util.concurrent.TimeUnit;
 
@@ -23,24 +26,42 @@ public class Grip extends SubsystemBase {
     public static long wristSpeed=1000;
     // ms
     public static long clawSpeed=200;
+
+    public static double wristTolerance = 0.1;
+
+    public double wristSetPoint = 0.0;
+
+    @Config
+    public static class WristPidCoefficients {
+        public static double p = 0.0;
+        public static double i = 0.0;
+        public static double d = 0.0;
+    }
+
+    public PIDController wristPid = new PIDController(WristPidCoefficients.p,WristPidCoefficients.i,WristPidCoefficients.d);
     
     Servo clawServo;
-    Servo wristServo;
+    CRServo wristCRServo;
     Telemetry telemetry;
     Arm arm;
-    public Grip(Servo ClawServo, Servo WristServo, Telemetry Telemetry, Arm Arm) {
-        clawServo=ClawServo;
-        wristServo=WristServo;
-        telemetry=Telemetry;
-        arm=Arm;
+
+    AbsoluteAnalogEncoder wristEncoder;
+    public Grip(Servo clawServo, CRServo wristCRServo, Telemetry telemetry, Arm arm, AbsoluteAnalogEncoder wristEncoder) {
+        this.clawServo=clawServo;
+        this.wristCRServo=wristCRServo;
+        this.telemetry=telemetry;
+        this.arm=arm;
+        this.wristEncoder=wristEncoder;
     }
 
     ClawState clawState;
     WristState wristState;
     Timing.Timer clawTimer = new Timing.Timer(clawSpeed, TimeUnit.MILLISECONDS);
     Timing.Timer wristTimer = new Timing.Timer(wristSpeed, TimeUnit.MILLISECONDS);
-    public void init(){
 
+    public void init(){
+        wristCRServo.setPower(0);
+        wristPid.reset();
     }
 
     public void setClaw(ClawState state){
@@ -93,21 +114,28 @@ public class Grip extends SubsystemBase {
     }
 
     public void moveWrist(double position) {
-        wristTimer.start();
-        wristServo.setPosition(position);
+        //wristTimer.start();
+        wristSetPoint=position;
+//        wristCRServo.setPosition(position);
     }
 
     public void adjustWrist(double change){
-        moveWrist(wristServo.getPosition()+change);
+        wristSetPoint+=change;
+        //moveWrist(wristCRServo.getPosition()+change);
+
     }
     public boolean hasClawFinished(){
         return clawTimer.done();
     }
     public boolean hasWristFinished(){
-        return wristTimer.done();
+        return Math.abs(wristPid.getPositionError()) <= wristTolerance;
+    //    return wristTimer.done();
     }
+
     @Override
     public void periodic() {
+        wristCRServo.setPower(wristPid.calculate(wristEncoder.getPosition(),wristSetPoint));
+
         telemetry.addData("claw state",clawState);
         telemetry.addData("wrist state", wristState);
     }
