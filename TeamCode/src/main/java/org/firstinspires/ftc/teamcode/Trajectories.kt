@@ -9,10 +9,20 @@ import org.firstinspires.ftc.teamcode.subsystems.Odometry
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 
 class Trajectories(val side: Side?) {
-    lateinit var initPose: Pose2d
+    val initPose: Pose2d
     private val robot: Jeffery = Jeffery.getInstance()
-    val commandScheduler: CommandScheduler = CommandScheduler.getInstance()
-    val commands = Commands.instance 
+    init {
+        instance = this
+
+        initPose = if (side == Side.LEFT) {
+            Poses.leftStartPos 
+        } else if (side==null) {
+            Poses.ascentParkPos
+        } else {
+            Poses.rightStartPos
+        }
+        robot.odometry.poseEstimate = initPose
+    }
     val forwardDir: Double = Math.toRadians(270.0)
     val trajSeqBuilder = robot.odometry.trajectorySequenceBuilder(robot.odometry.poseEstimate)
     val trajBuilder = robot.odometry.trajectoryBuilder(robot.odometry.poseEstimate)
@@ -66,19 +76,6 @@ class Trajectories(val side: Side?) {
             .lineToSplineHeading(Poses.infrontOfParkPose) //                .resetConstraints()
             .lineToSplineHeading(Poses.ascentParkPos)
             .build()
-
-    init {
-        instance = this
-
-        initPose = if (side == Side.LEFT) {
-            Poses.leftStartPos
-        } else if (side==null) {
-            Poses.ascentParkPos
-        } else {
-            Poses.rightStartPos
-        }
-        robot.odometry.poseEstimate = initPose
-    }
 
     companion object {
         lateinit var instance: Trajectories
