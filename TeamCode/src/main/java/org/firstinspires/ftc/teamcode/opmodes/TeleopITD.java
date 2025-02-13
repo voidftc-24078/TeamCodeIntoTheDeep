@@ -23,6 +23,7 @@ public class TeleopITD extends BaseOpMode {
     public void initialize() {
         robot.hang.isEnabled=true;
         commands = new Commands(driver,slideAdjustSpeed);
+        commands.init();
         Button dpadDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
         Button dpadUp = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
         Button xButton = new GamepadButton(driver, GamepadKeys.Button.X);

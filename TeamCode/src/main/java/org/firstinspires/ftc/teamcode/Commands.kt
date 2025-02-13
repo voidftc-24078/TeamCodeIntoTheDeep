@@ -22,6 +22,9 @@ class Commands //        robot=Robot;
     val driver: GamepadEx,
     val slideAdjustSpeed: Double
 ) {
+    fun init() {
+        instance=this
+    }
     var specimenToggle: Boolean = true
     val robot: Jeffery = Jeffery.getInstance()
 
@@ -62,9 +65,7 @@ class Commands //        robot=Robot;
     fun toggleSpecimen() = ConditionalCommand(
         depositSpecimen().andThen(
             InstantCommand({ specimenToggle = false })
-        ), hookSpecimen().andThen(
-            InstantCommand({ specimenToggle = true })
-        )
+        ), hookSpecimen().andThen(getSpecimen())
     ) { specimenToggle }
 
     class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
@@ -266,4 +267,9 @@ class Commands //        robot=Robot;
         InstantCommand({ robot.arm.movePivot(87.0) }),
         WaitCommand(500)
     )
+
+    companion object {
+        lateinit var instance: Commands
+            private set
+    }
 }

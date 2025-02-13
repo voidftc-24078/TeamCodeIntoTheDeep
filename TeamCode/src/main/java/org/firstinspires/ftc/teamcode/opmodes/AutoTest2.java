@@ -31,6 +31,7 @@ public class AutoTest2 extends BaseOpMode {    public double initHeading;
     public void initialize() {
         autonomous=true;
         commands = new Commands(driver,slideAdjustSpeed);
+        commands.init();
         if (side == Side.LEFT){
             initPose=new Pose2d(36,62,toRadians(270));
         }
