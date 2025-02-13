@@ -24,7 +24,7 @@ public class BaseOpMode extends OpMode {
     public static double turnSpeed = 50.0;
     public boolean autonomous = false;
     public Alliance alliance;
-    public Side side;
+    public Side side = null;
     private ElapsedTime runtime = new ElapsedTime();
     Jeffery robot;
     ElapsedTime time = new ElapsedTime();

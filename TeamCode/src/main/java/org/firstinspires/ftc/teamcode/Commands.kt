@@ -10,6 +10,13 @@ import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
+import org.firstinspires.ftc.teamcode.cmds.closeClaw
+import org.firstinspires.ftc.teamcode.cmds.openClaw
+import org.firstinspires.ftc.teamcode.cmds.pivotMove
+import org.firstinspires.ftc.teamcode.cmds.pivotSet
+import org.firstinspires.ftc.teamcode.cmds.slideSet
+import org.firstinspires.ftc.teamcode.cmds.wristDown
+import org.firstinspires.ftc.teamcode.cmds.wristUp
 import org.firstinspires.ftc.teamcode.states.ClawState
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
@@ -22,11 +29,9 @@ class Commands //        robot=Robot;
     val driver: GamepadEx,
     val slideAdjustSpeed: Double
 ) {
-    fun init() {
-        instance=this
-    }
     var specimenToggle: Boolean = true
     val robot: Jeffery = Jeffery.getInstance()
+    val traj: Trajectories = Trajectories.instance
 
     fun slideAdjustCommand() = InstantCommand({
         val vector =
@@ -34,32 +39,14 @@ class Commands //        robot=Robot;
         robot.arm.adjustSlide(vector * slideAdjustSpeed)
     })
 
-    //    public SequentialCommandGroup readyHangSpecimen = new SequentialCommandGroup(
-    //            new InstantCommand(() -> {
-    //                robot.arm.movePivot(79);
-    //                robot.arm.moveSlide(14.1322);
-    //                robot.grip.setWrist(WristState.DOWN);
-    //                robot.grip.setClaw(ClawState.CLOSED);
-    //            }),
-    //            new WaitUntilCommand(() -> isBusy(robot))
-    //    );
-    //
-    //    public SequentialCommandGroup hangSpecimen = new SequentialCommandGroup(
-    //            new InstantCommand(() -> robot.arm.movePivot(100)),
-    //            new WaitUntilCommand(() -> robot.arm.pivotIsFinished),
-    //            new InstantCommand(() -> robot.grip.setClaw(ClawState.OPEN)),
-    //            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
-    //    );
-
     fun getSpecimen() = SequentialCommandGroup(
         InstantCommand({ specimenToggle = true }),
-        InstantCommand({
-            robot.arm.setSlide(SlideState.IN)
-            robot.arm.movePivot(32.0)
-            robot.grip.setWrist(WristState.DOWN)
-            robot.grip.setClaw(ClawState.OPEN)
-        }),
-        WaitUntilCommand { isBusy(robot) }
+        ParallelCommandGroup(
+            slideSet(SlideState.IN),
+            pivotMove(37.0),
+            wristDown(),
+            closeClaw()
+        )
     )
 
     fun toggleSpecimen() = ConditionalCommand(
@@ -68,52 +55,19 @@ class Commands //        robot=Robot;
         ), hookSpecimen().andThen(getSpecimen())
     ) { specimenToggle }
 
-    class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
-        CommandBase() {
-        private val robot: Jeffery = Jeffery.getInstance()
-
-        override fun initialize() {
-            robot.odometry.followTrajectorySequenceAsync(trajectorySequence)
-        }
-
-        override fun execute() {
-            robot.odometry.update()
-        }
-
-        override fun isFinished(): Boolean {
-            return !robot.odometry.isBusy
-        }
+    fun isBusy(): Boolean {
+        return robot.arm.pivotIsFinished
+                && robot.arm.slideIsFinished
+                && robot.grip.hasClawFinished()
+                && robot.grip.hasWristFinished()
     }
 
-    class FollowTrajectory(val trajectory: Trajectory) :
-        CommandBase() {
-        private val robot: Jeffery = Jeffery.getInstance()
-
-        override fun initialize() {
-            robot.odometry.followTrajectoryAsync(trajectory)
-        }
-
-        override fun execute() {
-            robot.odometry.update()
-        }
-
-        override fun isFinished(): Boolean {
-            return !robot.odometry.isBusy
-        }
-    }
-    fun isBusy(r: Jeffery): Boolean {
-        return r.arm.pivotIsFinished
-                && r.arm.slideIsFinished
-                && r.grip.hasClawFinished()
-                && r.grip.hasWristFinished()
-    }
-
-    fun initCommand() = InstantCommand({
-        robot.arm.setPivot(PivotState.DOWN)
-        robot.arm.setSlide(SlideState.IN)
-        robot.grip.setWrist(WristState.DOWN)
-        robot.grip.setClaw(ClawState.CLOSED)
-    })
+    fun initCommand() = ParallelCommandGroup(
+        pivotSet(PivotState.DOWN),
+        slideSet(SlideState.IN),
+        wristDown(),
+        closeClaw()
+    )
 
     fun goHighBasket() = SequentialCommandGroup(
         InstantCommand({
@@ -121,12 +75,7 @@ class Commands //        robot=Robot;
             robot.arm.setPivot(PivotState.DEPOSITBACK)
             robot.arm.setSlide(SlideState.HIGHBASKET)
         }), WaitUntilCommand { robot.arm.slideIsFinished },
-        InstantCommand({
-            // move wrist to UP position when the slide has finished moving
-            robot.grip.setWrist(WristState.UP)
-        }),
-        WaitUntilCommand { robot.grip.hasWristFinished() }
-
+        wristUp()
     )
 
     fun getDownFromBasketCommand() = SequentialCommandGroup(
@@ -177,8 +126,7 @@ class Commands //        robot=Robot;
 
     fun highChamberClipPos() = InstantCommand({ //robot.arm.movePivot(63.0);
         robot.arm.moveSlide(2.7)
-    }
-    )
+    })
 
     fun waitOdo() = WaitUntilCommand { !robot.odometry.isBusy }
 
@@ -187,12 +135,7 @@ class Commands //        robot=Robot;
     //            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
     //    );
     fun getDown() = SequentialCommandGroup(
-        InstantCommand({
-            robot.grip.setWrist(
-                WristState.DOWN
-            )
-        }),
-        WaitUntilCommand { robot.grip.hasWristFinished() },
+        wristDown(),
         InstantCommand({
             robot.grip.setClaw(ClawState.CLOSED)
             robot.arm.setPivot(PivotState.MIDDLE)
@@ -207,66 +150,87 @@ class Commands //        robot=Robot;
     )
 
     fun prepPickup() = SequentialCommandGroup(
-        InstantCommand({
-            robot.grip.setWrist(
-                WristState.DOWN
-            )
-        }),
-        ParallelCommandGroup(
-            SequentialCommandGroup(
-                InstantCommand({
-                    robot.grip.setClaw(
-                        ClawState.OPEN
-                    )
-                }),
-                WaitUntilCommand { robot.grip.hasClawFinished() }
-            ),
-            SequentialCommandGroup(
-                InstantCommand({ robot.arm.moveSlide(2.5) }),
-                WaitCommand(500)
-            )
-        )
+        wristDown().alongWith(openClaw()),
+        slideSet(SlideState.SLIGHTLYOUT).raceWith(WaitCommand(500))
     )
-
-    fun closeClaw() = SequentialCommandGroup(
-        InstantCommand({
-            robot.grip.setClaw(
-                ClawState.CLOSED
-            )
-        }),
-        WaitUntilCommand { robot.grip.hasClawFinished() }
-    )
-
-    fun openClaw() = SequentialCommandGroup(
-        InstantCommand({
-            robot.grip.setClaw(
-                ClawState.OPEN
-            )
-        }),
-        WaitUntilCommand { robot.grip.hasClawFinished() }
-    )
-
 
     fun depositSpecimen() = SequentialCommandGroup(
-        InstantCommand({
-            robot.grip.setClaw(
-                ClawState.CLOSED
-            )
-        }),
-        WaitUntilCommand { robot.grip.hasClawFinished() },
-        InstantCommand({
-            robot.arm.setPivot(PivotState.UP)
-            robot.grip.setWrist(WristState.UP)
-        }),
-        WaitUntilCommand { isBusy(robot) }
+        closeClaw(),
+        pivotSet(PivotState.UP).alongWith(wristUp())
     )
 
     fun hookSpecimen() = SequentialCommandGroup(
-        InstantCommand({ robot.arm.moveSlide(2.5) }),
-        WaitUntilCommand { robot.arm.slideIsFinished },
-        InstantCommand({ robot.arm.movePivot(87.0) }),
+        slideSet(SlideState.SLIGHTLYOUT),
+        pivotMove(87.0).raceWith(WaitCommand(500))
+    )
+
+    fun highBasket() = ParallelCommandGroup(
+        goHighBasket(),
+        FollowTrajectorySequence(traj.toHighBasket)
+    )
+
+    class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
+        CommandBase() {
+        private val robot: Jeffery = Jeffery.getInstance()
+
+        override fun initialize() {
+            robot.odometry.followTrajectorySequenceAsync(trajectorySequence)
+        }
+
+        override fun execute() {
+            robot.odometry.update()
+        }
+
+        override fun isFinished(): Boolean {
+            return !robot.odometry.isBusy
+        }
+    }
+
+    class FollowTrajectory(val trajectory: Trajectory) :
+        CommandBase() {
+        private val robot: Jeffery = Jeffery.getInstance()
+
+        override fun initialize() {
+            robot.odometry.followTrajectoryAsync(trajectory)
+        }
+
+        override fun execute() {
+            robot.odometry.update()
+        }
+
+        override fun isFinished(): Boolean {
+            return !robot.odometry.isBusy
+        }
+    }
+
+    fun cycleSample(sample: Int) = SequentialCommandGroup(
+        FollowTrajectorySequence(traj.getSample(sample)),
+        closeClaw(),
+        highBasket(),
+        openClaw(),
+        wristDown(),
+        ParallelCommandGroup(
+            closeClaw(),
+            pivotSet(PivotState.MIDDLE),
+            slideSet(SlideState.SLIGHTLYOUT)
+        ),
         WaitCommand(500)
     )
+
+    fun comeBack() = SequentialCommandGroup(
+        InstantCommand({ robot.arm.setPivot(PivotState.DOWN) }),
+        WaitUntilCommand { robot.arm.pivotPosition <= Arm.pivotHorizontalPosition + 5.0 },
+        openClaw().alongWith(WaitUntilCommand { robot.arm.pivotIsFinished })
+    )
+
+    fun park() = SequentialCommandGroup(
+        FollowTrajectorySequence(traj.park),
+        InstantCommand({ robot.arm.movePivot(Arm.pivotUpPosition - 2.0) })
+    )
+
+    init {
+        instance = this
+    }
 
     companion object {
         lateinit var instance: Commands

@@ -1,29 +1,27 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import static org.firstinspires.ftc.teamcode.Commands.*;
-
 import com.acmerobotics.roadrunner.geometry.Pose2d;
-import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.RepeatCommand;
-import com.arcrobotics.ftclib.command.ScheduleCommand;
 import com.arcrobotics.ftclib.command.button.Button;
 import com.arcrobotics.ftclib.command.button.GamepadButton;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Commands;
+import org.firstinspires.ftc.teamcode.Trajectories;
 import org.firstinspires.ftc.teamcode.states.PivotState;
 import org.firstinspires.ftc.teamcode.states.WristState;
 
 @TeleOp(name="TeleopITD")
 public class TeleopITD extends BaseOpMode {
-    Commands commands;
+    Commands cmds;
+    Trajectories traj;
     @Override
     public void initialize() {
         robot.hang.isEnabled=true;
-        commands = new Commands(driver,slideAdjustSpeed);
-        commands.init();
+        traj = new Trajectories(side);
+        cmds = new Commands(driver, slideAdjustSpeed);
         Button dpadDown = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
         Button dpadUp = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
         Button xButton = new GamepadButton(driver, GamepadKeys.Button.X);
@@ -49,24 +47,24 @@ public class TeleopITD extends BaseOpMode {
         rb.toggleWhenActive(new InstantCommand(() ->
             robot.grip.toggleClaw()
         ));
-        lb.toggleWhenActive(commands.goHighBasket(), commands.getDownFromBasketCommand());
-        xButton.whenPressed(commands.intakeCommand());
-        yButton.whenPressed(commands.pickupCommand());
+        lb.toggleWhenActive(cmds.goHighBasket(), cmds.getDownFromBasketCommand());
+        xButton.whenPressed(cmds.intakeCommand());
+        yButton.whenPressed(cmds.pickupCommand());
         bButton.whenPressed(new InstantCommand(() ->
             robot.arm.setPivot(PivotState.DOWN)
         ));
 
-        commandScheduler.schedule(new RepeatCommand(commands.slideAdjustCommand()));
+        commandScheduler.schedule(new RepeatCommand(cmds.slideAdjustCommand()));
         start.whenHeld(new InstantCommand(() -> robot.hang.setPower(1)));
         back.whenHeld(new InstantCommand(() -> robot.hang.setPower(-1)));
         start.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
         back.whenReleased(new InstantCommand(()-> robot.hang.setPower(0)));
-        leftStickClick.whenPressed(commands.getSpecimen());
-        rightStickClick.whenPressed(commands.toggleSpecimen());
+        leftStickClick.whenPressed(cmds.getSpecimen());
+        rightStickClick.whenPressed(cmds.toggleSpecimen());
     }
     @Override
     public void start() {
-        commandScheduler.schedule(robot.arm.resetArm.alongWith(commands.initCommand()));
+        commandScheduler.schedule(robot.arm.resetArm.alongWith(cmds.initCommand()));
     }
     @Override
     public void periodic() {
