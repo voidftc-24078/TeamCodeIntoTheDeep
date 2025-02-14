@@ -5,6 +5,7 @@ import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
+import com.arcrobotics.ftclib.command.ScheduleCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.command.WaitUntilCommand
@@ -24,14 +25,13 @@ import org.firstinspires.ftc.teamcode.states.WristState
 import org.firstinspires.ftc.teamcode.subsystems.Arm
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 
-class Commands //        robot=Robot;
-    ( //            Jeffery Robot,
+class Commands (
+    val traj: Trajectories,
     val driver: GamepadEx,
     val slideAdjustSpeed: Double
 ) {
     var specimenToggle: Boolean = true
     val robot: Jeffery = Jeffery.getInstance()
-    val traj: Trajectories = Trajectories.instance
 
     fun slideAdjustCommand() = InstantCommand({
         val vector =
@@ -45,7 +45,7 @@ class Commands //        robot=Robot;
             slideSet(SlideState.IN),
             pivotMove(37.0),
             wristDown(),
-            closeClaw()
+            openClaw()
         )
     )
 
@@ -56,8 +56,8 @@ class Commands //        robot=Robot;
     ) { specimenToggle }
 
     fun isBusy(): Boolean {
-        return robot.arm.pivotIsFinished
-                && robot.arm.slideIsFinished
+        return robot.arm.pivotIsFinished()
+                && robot.arm.slideIsFinished()
                 && robot.grip.hasClawFinished()
                 && robot.grip.hasWristFinished()
     }
@@ -74,7 +74,7 @@ class Commands //        robot=Robot;
             // move the pivot and slide to go to the high basket, depositing back
             robot.arm.setPivot(PivotState.DEPOSITBACK)
             robot.arm.setSlide(SlideState.HIGHBASKET)
-        }), WaitUntilCommand { robot.arm.slideIsFinished },
+        }), WaitUntilCommand { robot.arm.slideIsFinished() },
         wristUp()
     )
 
@@ -96,13 +96,13 @@ class Commands //        robot=Robot;
             robot.arm.setPivot(PivotState.MIDDLE)
             robot.arm.setSlide(SlideState.IN)
         }),
-        WaitUntilCommand { robot.arm.slideIsFinished },
+        WaitUntilCommand { robot.arm.slideIsFinished() },
         InstantCommand({
             robot.arm.setPivot(
                 PivotState.HORIZONTAL
             )
         }),  //        new InstantCommand(() -> robot.arm.setPivot(PivotState.DOWN)),
-        WaitUntilCommand { robot.arm.pivotIsFinished }
+        WaitUntilCommand { robot.arm.pivotIsFinished() }
     )
 
     fun intakeCommand() = InstantCommand({
@@ -141,7 +141,7 @@ class Commands //        robot=Robot;
             robot.arm.setPivot(PivotState.MIDDLE)
             robot.arm.setSlide(SlideState.IN)
         }),
-        WaitUntilCommand { robot.arm.slideIsFinished },
+        WaitUntilCommand { robot.arm.slideIsFinished() },
         InstantCommand({
             robot.arm.pivotSetpoint =
                 Arm.pivotDownPosition + 2.0
@@ -161,7 +161,8 @@ class Commands //        robot=Robot;
 
     fun hookSpecimen() = SequentialCommandGroup(
         slideSet(SlideState.SLIGHTLYOUT),
-        pivotMove(87.0).raceWith(WaitCommand(500))
+        ScheduleCommand(pivotMove(87.0)),
+        WaitCommand(500)
     )
 
     fun highBasket() = ParallelCommandGroup(
@@ -220,7 +221,7 @@ class Commands //        robot=Robot;
     fun comeBack() = SequentialCommandGroup(
         InstantCommand({ robot.arm.setPivot(PivotState.DOWN) }),
         WaitUntilCommand { robot.arm.pivotPosition <= Arm.pivotHorizontalPosition + 5.0 },
-        openClaw().alongWith(WaitUntilCommand { robot.arm.pivotIsFinished })
+        openClaw().alongWith(WaitUntilCommand { robot.arm.pivotIsFinished() })
     )
 
     fun park() = SequentialCommandGroup(
@@ -228,12 +229,4 @@ class Commands //        robot=Robot;
         InstantCommand({ robot.arm.movePivot(Arm.pivotUpPosition - 2.0) })
     )
 
-    init {
-        instance = this
-    }
-
-    companion object {
-        lateinit var instance: Commands
-            private set
-    }
 }

@@ -2,9 +2,11 @@ package org.firstinspires.ftc.teamcode;
 
 import static java.lang.Math.toRadians;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 
+@Config
 public class Poses {
     public static Pose2d backFacingBasket = new Pose2d(52, 52, toRadians(225));
     public static Vector2d firstSamplePos = new Vector2d(50, 35);

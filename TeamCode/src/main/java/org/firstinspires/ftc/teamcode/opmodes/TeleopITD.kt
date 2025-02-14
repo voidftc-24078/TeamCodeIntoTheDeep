@@ -22,7 +22,7 @@ class TeleopITD : BaseOpMode() {
     override fun initialize() {
         robot.hang.isEnabled = true
         traj = Trajectories(side)
-        cmds = Commands(driver, slideAdjustSpeed)
+        cmds = Commands(traj, driver, slideAdjustSpeed)
 
         commandScheduler.schedule(RepeatCommand(cmds.slideAdjustCommand()))
 
@@ -57,7 +57,7 @@ class TeleopITD : BaseOpMode() {
 
     override fun start() {
         commandScheduler.schedule(
-            robot.arm.resetArm.alongWith(
+            robot.arm.resetArm().alongWith(
                 cmds.initCommand()
             ))
     }

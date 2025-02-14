@@ -35,8 +35,8 @@ public class Grip extends SubsystemBase {
         arm=Arm;
     }
 
-    ClawState clawState;
-    WristState wristState;
+    ClawState clawState = null;
+    WristState wristState = null;
     Timing.Timer clawTimer = new Timing.Timer(clawSpeed, TimeUnit.MILLISECONDS);
     Timing.Timer wristTimer = new Timing.Timer(wristSpeed, TimeUnit.MILLISECONDS);
     public void init(){
@@ -64,7 +64,7 @@ public class Grip extends SubsystemBase {
         }
         switch (state) {
             case UP:
-                if (arm.pivotSetpoint<=Arm.pivotMiddlePosition) {
+                if (arm.pivotSetpoint<=Arm.pivotHorizontalPosition) {
                     return;
                 }
                 moveWrist(wristUpPosition);
@@ -81,7 +81,7 @@ public class Grip extends SubsystemBase {
 
     public void toggleClaw() {
         if(clawState==ClawState.CLOSED) {
-            setClaw(ClawState.OPEN);
+            setClaw(ClawState.OPEN); 
         } else {
             setClaw(ClawState.CLOSED);
         }

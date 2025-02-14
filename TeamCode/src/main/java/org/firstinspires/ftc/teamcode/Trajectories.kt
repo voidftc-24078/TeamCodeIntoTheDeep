@@ -12,8 +12,6 @@ class Trajectories(val side: Side?) {
     val initPose: Pose2d
     private val robot: Jeffery = Jeffery.getInstance()
     init {
-        instance = this
-
         initPose = if (side == Side.LEFT) {
             Poses.leftStartPos 
         } else if (side==null) {
@@ -78,9 +76,4 @@ class Trajectories(val side: Side?) {
         //.resetConstraints()
         .lineToSplineHeading(Poses.ascentParkPos)
         .build()
-
-    companion object {
-        lateinit var instance: Trajectories
-            private set
-    }
 }
