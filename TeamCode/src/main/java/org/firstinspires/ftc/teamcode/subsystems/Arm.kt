@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
-import android.transition.Slide
 import com.acmerobotics.dashboard.config.Config
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
@@ -17,7 +16,6 @@ import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning
 import kotlin.math.abs
 
-@Config
 class Arm(// create arm object and initialize it.
     var slide: DcMotorEx,
     var pivot: DcMotorEx,

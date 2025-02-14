@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.states.Side
 import kotlin.math.abs
 
 @Disabled
-@Config
 open class BaseOpMode : OpMode() {
     var autonomous: Boolean = false
     var alliance: Alliance? = null

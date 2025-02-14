@@ -11,18 +11,13 @@ import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
-import org.firstinspires.ftc.teamcode.cmds.closeClaw
-import org.firstinspires.ftc.teamcode.cmds.openClaw
-import org.firstinspires.ftc.teamcode.cmds.pivotMove
-import org.firstinspires.ftc.teamcode.cmds.pivotSet
-import org.firstinspires.ftc.teamcode.cmds.slideSet
-import org.firstinspires.ftc.teamcode.cmds.wristDown
-import org.firstinspires.ftc.teamcode.cmds.wristUp
 import org.firstinspires.ftc.teamcode.states.ClawState
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
+import org.firstinspires.ftc.teamcode.states.WristState
 import org.firstinspires.ftc.teamcode.subsystems.Arm
+import org.firstinspires.ftc.teamcode.subsystems.Grip
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning
 
@@ -33,6 +28,47 @@ class Commands (
     val slideAdjustSpeed: Double
 ) {
     var specimenToggle: Boolean = true
+
+    val arm: Arm = robot.arm
+    val grip: Grip = robot.grip
+
+    fun pivotMove(pos: Double) = SequentialCommandGroup(
+        InstantCommand({arm.movePivot(pos)}),
+        WaitUntilCommand { arm.pivotIsFinished() }
+    )
+
+    fun pivotSet(state: PivotState) = SequentialCommandGroup(
+        InstantCommand({arm.setPivot(state)}),
+        WaitUntilCommand { arm.pivotIsFinished() }
+    )
+
+    fun slideSet(state: SlideState) = SequentialCommandGroup(
+        InstantCommand({arm.setSlide(state)}),
+        WaitUntilCommand { arm.slideIsFinished() }
+    )
+
+    fun slideMove(pos: Double) = SequentialCommandGroup(
+        InstantCommand({arm.moveSlide(pos)}),
+        WaitUntilCommand { arm.slideIsFinished() }
+    )
+
+    fun clawSet(state: ClawState) = SequentialCommandGroup(
+        InstantCommand({grip.setClaw(state)}),
+        WaitUntilCommand { grip.hasClawFinished() }
+    )
+
+    fun openClaw() = clawSet(ClawState.OPEN)
+    fun closeClaw() = clawSet(ClawState.CLOSED)
+
+    fun wristSet(state: WristState) = SequentialCommandGroup(
+        InstantCommand({grip.setWrist(state)}),
+        WaitUntilCommand { grip.hasWristFinished() }
+    )
+
+    fun wristUp() = wristSet(WristState.UP)
+    fun wristDown() = wristSet(WristState.DOWN)
+    fun wristDrive() = wristSet(WristState.DRIVE)
+
 
     fun slideAdjustCommand() = InstantCommand({
         val vector =

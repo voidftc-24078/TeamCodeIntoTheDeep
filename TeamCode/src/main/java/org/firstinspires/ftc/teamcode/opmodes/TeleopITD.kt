@@ -9,8 +9,6 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Trajectories
-import org.firstinspires.ftc.teamcode.cmds.closeClaw
-import org.firstinspires.ftc.teamcode.cmds.openClaw
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.WristState
@@ -46,7 +44,7 @@ class TeleopITD : BaseOpMode() {
         )
         dpadUp.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(pivotAdjustSpeed) })))
         dpadDown.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(-pivotAdjustSpeed) })))
-        rb.toggleWhenActive(closeClaw(), openClaw())
+        rb.toggleWhenActive(cmds.closeClaw(), cmds.openClaw())
         lb.toggleWhenActive(cmds.goBasket(HighLow.HIGH), cmds.getDownFromBasketCommand())
         xButton.whenPressed(cmds.intakeCommand())
         yButton.whenPressed(cmds.pickupCommand())
