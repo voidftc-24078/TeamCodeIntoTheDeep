@@ -22,8 +22,8 @@ open class Auto(
 
     override fun initialize() {
         autonomous = true
-        traj = Trajectories(side)
-        cmds = Commands(traj, driver, slideAdjustSpeed)
+        traj = Trajectories(robot, side)
+        cmds = Commands(robot, traj, driver, slideAdjustSpeed)
     }
 
     override fun start() {

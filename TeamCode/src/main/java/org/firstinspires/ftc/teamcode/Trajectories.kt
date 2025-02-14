@@ -2,15 +2,13 @@ package org.firstinspires.ftc.teamcode
 
 import com.acmerobotics.roadrunner.geometry.Pose2d
 import com.acmerobotics.roadrunner.geometry.Vector2d
-import com.arcrobotics.ftclib.command.CommandScheduler
 import org.firstinspires.ftc.teamcode.drive.DriveConstants
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.subsystems.Odometry
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 
-class Trajectories(val side: Side?) {
+class Trajectories(val robot: Jeffery, val side: Side?) {
     val initPose: Pose2d
-    private val robot: Jeffery = Jeffery.getInstance()
     init {
         initPose = if (side == Side.LEFT) {
             Poses.leftStartPos 
@@ -42,7 +40,7 @@ class Trajectories(val side: Side?) {
             Poses.firstSamplePos.y
         )).build()
 
-    val toHighBasket: TrajectorySequence = trajSeqBuilder // goto high basket
+    val toBasket: TrajectorySequence = trajSeqBuilder // goto high basket
         .lineToSplineHeading(Poses.backFacingBasket)
         .build()
 

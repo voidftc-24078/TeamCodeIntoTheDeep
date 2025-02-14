@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Arm
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
 
-val arm: Arm = Jeffery.getInstance().arm
+val arm: Arm = Jeffery.instance.arm
 
 fun pivotMove(pos: Double) = SequentialCommandGroup(
     InstantCommand({arm.movePivot(pos)}),

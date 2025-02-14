@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.states.ClawState
 import org.firstinspires.ftc.teamcode.states.WristState
 
-val grip: Grip = Jeffery.getInstance().grip
+val grip: Grip = Jeffery.instance.grip
 
 fun clawSet(state: ClawState) = SequentialCommandGroup(
     InstantCommand({grip.setClaw(state)}),

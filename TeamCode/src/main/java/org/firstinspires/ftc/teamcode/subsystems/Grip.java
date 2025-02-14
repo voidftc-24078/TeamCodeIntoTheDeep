@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.states.ClawState;
 import org.firstinspires.ftc.teamcode.states.WristState;
+import org.firstinspires.ftc.teamcode.tuning.ArmTuning;
 
 import java.util.concurrent.TimeUnit;
 
@@ -64,7 +65,7 @@ public class Grip extends SubsystemBase {
         }
         switch (state) {
             case UP:
-                if (arm.pivotSetpoint<=Arm.pivotHorizontalPosition) {
+                if (arm.pivotSetpoint<= ArmTuning.pivotHorizontalPosition) {
                     return;
                 }
                 moveWrist(wristUpPosition);

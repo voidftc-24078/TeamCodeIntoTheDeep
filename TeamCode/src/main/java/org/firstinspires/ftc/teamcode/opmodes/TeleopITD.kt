@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.cmds.closeClaw
 import org.firstinspires.ftc.teamcode.cmds.openClaw
+import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.WristState
 
@@ -21,8 +22,8 @@ class TeleopITD : BaseOpMode() {
 
     override fun initialize() {
         robot.hang.isEnabled = true
-        traj = Trajectories(side)
-        cmds = Commands(traj, driver, slideAdjustSpeed)
+        traj = Trajectories(robot, side)
+        cmds = Commands(robot, traj, driver, slideAdjustSpeed)
 
         commandScheduler.schedule(RepeatCommand(cmds.slideAdjustCommand()))
 
@@ -46,7 +47,7 @@ class TeleopITD : BaseOpMode() {
         dpadUp.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(pivotAdjustSpeed) })))
         dpadDown.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(-pivotAdjustSpeed) })))
         rb.toggleWhenActive(closeClaw(), openClaw())
-        lb.toggleWhenActive(cmds.goHighBasket(), cmds.getDownFromBasketCommand())
+        lb.toggleWhenActive(cmds.goBasket(HighLow.HIGH), cmds.getDownFromBasketCommand())
         xButton.whenPressed(cmds.intakeCommand())
         yButton.whenPressed(cmds.pickupCommand())
         bButton.whenPressed(InstantCommand({ robot.arm.setPivot(PivotState.DOWN) }))

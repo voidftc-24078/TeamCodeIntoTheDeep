@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.TouchSensor
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
+import org.firstinspires.ftc.teamcode.tuning.ArmTuning
 import kotlin.math.abs
 
 @Config
@@ -23,6 +24,7 @@ class Arm(// create arm object and initialize it.
     private val telemetry: Telemetry,
     var endStop: TouchSensor
 ) : SubsystemBase() {
+    val config = ArmTuning
     var pivotOffset: Double = 0.0
     var isEnabled: Boolean = true
 
@@ -82,26 +84,26 @@ class Arm(// create arm object and initialize it.
     fun setPivot(state: PivotState) {
         pivotState = state
         pivotSetpoint = when (state) {
-            PivotState.DOWN -> pivotDownPosition
-            PivotState.DEPOSITBACK -> pivotDepositBackPosition
-            PivotState.DEPOSITFRONT -> pivotDepositFrontPosition
-            PivotState.MIDDLE -> pivotMiddlePosition
-            PivotState.HORIZONTAL -> pivotHorizontalPosition
-            PivotState.HIGHCHAMBER -> pivotHighChamberPosition
-            PivotState.UP -> pivotUpPosition
+            PivotState.DOWN -> config.pivotDownPosition
+            PivotState.DEPOSITBACK -> config.pivotDepositBackPosition
+            PivotState.DEPOSITFRONT -> config.pivotDepositFrontPosition
+            PivotState.MIDDLE -> config.pivotMiddlePosition
+            PivotState.HORIZONTAL -> config.pivotHorizontalPosition
+            PivotState.HIGHCHAMBER -> config.pivotHighChamberPosition
+            PivotState.UP -> config.pivotUpPosition
         }
     }
 
     fun setSlide(state: SlideState) {
         slideState = state
         slideSetpoint = when (state) {
-            SlideState.IN -> slideInPosition
-            SlideState.LOWBASKET -> slideLowBasketPosition
-            SlideState.HIGHBASKET -> slideHighBasketPosition
-            SlideState.LOWCHAMBER -> slideLowChamberPosition
-            SlideState.HIGHCHAMBER -> slideHighChamberPosition
-            SlideState.SUBMERSIBLE -> slideSubmersiblePosition
-            SlideState.SLIGHTLYOUT -> slideSlightlyOutPosition
+            SlideState.IN -> config.slideInPosition
+            SlideState.LOWBASKET -> config.slideLowBasketPosition
+            SlideState.HIGHBASKET -> config.slideHighBasketPosition
+            SlideState.LOWCHAMBER -> config.slideLowChamberPosition
+            SlideState.HIGHCHAMBER -> config.slideHighChamberPosition
+            SlideState.SUBMERSIBLE -> config.slideSubmersiblePosition
+            SlideState.SLIGHTLYOUT -> config.slideSlightlyOutPosition
         }
     }
 
@@ -124,7 +126,7 @@ class Arm(// create arm object and initialize it.
     }
 
     fun adjustPivot(change: Double) {
-        if (pivotSetpoint + change in pivotDownPosition..pivotUpPosition) {
+        if (pivotSetpoint + change in config.pivotDownPosition..config.pivotUpPosition) {
             pivotSetpoint += change
         } else {
             telemetry.addLine("can't move pivot any further :P")
@@ -132,8 +134,8 @@ class Arm(// create arm object and initialize it.
     }
 
     fun adjustSlide(change: Double) {
-        if (slideSetpoint + change in slideInPosition..slideOutPosition) {
-            if (pivotSetpoint <= pivotMiddlePosition && slideSetpoint + change >= slideSubmersibleMaxPosition) {
+        if (slideSetpoint + change in config.slideInPosition..config.slideOutPosition) {
+            if (pivotSetpoint <= config.pivotMiddlePosition && slideSetpoint + change >= config.slideSubmersibleMaxPosition) {
                 return
             }
             slideSetpoint += change
@@ -142,8 +144,8 @@ class Arm(// create arm object and initialize it.
         }
     }
 
-    fun slideIsFinished(): Boolean = abs(pivotPid.positionError) <= pivotTolerance
-    fun pivotIsFinished(): Boolean = abs(slidePid.positionError) <= slideTolerance
+    fun slideIsFinished(): Boolean = abs(pivotPid.positionError) <= config.pivotTolerance
+    fun pivotIsFinished(): Boolean = abs(slidePid.positionError) <= config.slideTolerance
 
     override fun periodic() {
         val slideTicks = -slide.currentPosition.toDouble()
@@ -173,26 +175,5 @@ class Arm(// create arm object and initialize it.
     }
 
     companion object {
-        var pivotDownPosition: Double = 0.0
-        var pivotUpPosition: Double = 115.0
-        var slideOutPosition: Double = 19.8
-        var slideInPosition: Double = 0.0
-
-        var slideHighBasketPosition: Double = slideOutPosition
-        var slideLowBasketPosition: Double = 0.0
-        var slideHighChamberPosition: Double = 0.0
-        var slideLowChamberPosition: Double = 0.0
-        var slideSubmersiblePosition: Double = 0.0
-        var slideSlightlyOutPosition: Double = 2.5
-        var slideSubmersibleMaxPosition: Double = 17.8
-        var pivotDepositBackPosition: Double = pivotUpPosition - 8.0
-        var pivotDepositFrontPosition: Double = 88.6
-        var pivotMiddlePosition: Double = 90.0
-        @JvmField
-        var pivotHorizontalPosition: Double = 20.0
-        var pivotHighChamberPosition: Double = 48.0
-
-        var pivotTolerance: Double = 1.0
-        var slideTolerance: Double = 2.0
     }
 }
