@@ -124,7 +124,7 @@ class Jeffery(val opMode: OpMode) {
         yodo = Encoder(fr)
 
         // IMU
-        theImu = hwMap.get(theImu::class.java, "imu")
+        theImu = hwMap.get(IMU::class.java, "imu")
 
         // Touch sensor
         armEndStop = hwMap.get(TouchSensor::class.java, "armEndStop")
