@@ -25,7 +25,7 @@ class AutoTest2 : BaseOpMode() {
     }
 
     override fun start() {
-        val circleField: TrajectorySequence = traj.trajSeqBuilder
+        val circleField: TrajectorySequence = traj.trajSeqBuilder()
             .lineToConstantHeading(Vector2d(traj.initPose.x, -32.0))
             .splineTo(Vector2d(-16.0, -50.0), Math.toRadians(180.0))
             .splineTo(Vector2d(-36.0, -40.0), Math.toRadians(90.0))
@@ -37,7 +37,7 @@ class AutoTest2 : BaseOpMode() {
             SequentialCommandGroup(
                 Commands.FollowTrajectorySequence(circleField),
                 cmds.intakeCommand().andThen(
-                    FollowTrajectory(traj.trajBuilder
+                    FollowTrajectory(traj.trajBuilder()
                         .back(25.0)
                         .build()
                     )

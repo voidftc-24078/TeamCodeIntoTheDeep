@@ -11,6 +11,7 @@ import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.command.WaitUntilCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import com.arcrobotics.ftclib.gamepad.GamepadKeys
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.states.ClawState
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.PivotState
@@ -23,7 +24,6 @@ import org.firstinspires.ftc.teamcode.tuning.ArmTuning
 
 class Commands (
     val robot: Jeffery,
-    val traj: Trajectories,
     val driver: GamepadEx,
     val slideAdjustSpeed: Double
 ) {
@@ -32,38 +32,61 @@ class Commands (
     val arm: Arm = robot.arm
     val grip: Grip = robot.grip
 
-    fun pivotMove(pos: Double) = SequentialCommandGroup(
-        InstantCommand({arm.movePivot(pos)}),
-        WaitUntilCommand { arm.pivotIsFinished() }
-    )
+    fun pivotMove(pos: Double) = cmd {
+        onInitialize {
+            arm.movePivot(pos)
+        }
+        isFinished {
+            arm.pivotIsFinished()
+        }
+    }
 
-    fun pivotSet(state: PivotState) = SequentialCommandGroup(
-        InstantCommand({arm.setPivot(state)}),
-        WaitUntilCommand { arm.pivotIsFinished() }
-    )
+    fun pivotSet(state: PivotState) = cmd {
+        onInitialize {
+            arm.setPivot(state)
+        }
+        isFinished {
+            arm.pivotIsFinished()
+        }
+    }
 
-    fun slideSet(state: SlideState) = SequentialCommandGroup(
-        InstantCommand({arm.setSlide(state)}),
-        WaitUntilCommand { arm.slideIsFinished() }
-    )
+    fun slideSet(state: SlideState) = cmd {
+        onInitialize {
+            arm.setSlide(state)
+        }
+        isFinished {
+            arm.slideIsFinished()
+        }
+    }
+    fun slideMove(pos: Double) = cmd {
+        onInitialize {
+            arm.moveSlide(pos)
+        }
+        isFinished {
+            arm.slideIsFinished()
+        }
+    }
 
-    fun slideMove(pos: Double) = SequentialCommandGroup(
-        InstantCommand({arm.moveSlide(pos)}),
-        WaitUntilCommand { arm.slideIsFinished() }
-    )
-
-    fun clawSet(state: ClawState) = SequentialCommandGroup(
-        InstantCommand({grip.setClaw(state)}),
-        WaitUntilCommand { grip.hasClawFinished() }
-    )
+    fun clawSet(state: ClawState) = cmd {
+        onInitialize {
+            grip.setClaw(state)
+        }
+        isFinished {
+            grip.hasClawFinished()
+        }
+    }
 
     fun openClaw() = clawSet(ClawState.OPEN)
     fun closeClaw() = clawSet(ClawState.CLOSED)
 
-    fun wristSet(state: WristState) = SequentialCommandGroup(
-        InstantCommand({grip.setWrist(state)}),
-        WaitUntilCommand { grip.hasWristFinished() }
-    )
+    fun wristSet(state: WristState) = cmd {
+        onInitialize {
+            grip.setWrist(state)
+        }
+        isFinished {
+            grip.hasWristFinished()
+        }
+    }
 
     fun wristUp() = wristSet(WristState.UP)
     fun wristDown() = wristSet(WristState.DOWN)
@@ -162,8 +185,9 @@ class Commands (
         WaitUntilCommand { robot.arm.pivotPosition <= ArmTuning.pivotHorizontalPosition }
     )
 
-    fun prepPickup() = SequentialCommandGroup(
-        wristDown().alongWith(openClaw()),
+    fun prepPickup() = ParallelCommandGroup(
+        wristDown(),
+        openClaw(),
         slideSet(SlideState.SLIGHTLYOUT).raceWith(WaitCommand(500))
     )
 
@@ -176,11 +200,6 @@ class Commands (
         slideSet(SlideState.SLIGHTLYOUT),
         ScheduleCommand(pivotMove(87.0)),
         WaitCommand(500)
-    )
-
-    fun basket(basket: HighLow) = ParallelCommandGroup(
-        goBasket(basket),
-        FollowTrajectorySequence(traj.toBasket)
     )
 
     class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
@@ -218,6 +237,7 @@ class Commands (
     }
 
     fun deliverSampleToBasket(basket: HighLow) = SequentialCommandGroup(
+        closeClaw(),
         basket(basket),
         openClaw(),
         wristDown(),
@@ -229,20 +249,9 @@ class Commands (
         WaitCommand(500)
     )
 
-    fun cycleSample(sample: Int) = SequentialCommandGroup(
-        FollowTrajectorySequence(traj.getSample(sample)),
-        closeClaw(),
-    )
-
     fun comeBack() = SequentialCommandGroup(
         InstantCommand({ robot.arm.setPivot(PivotState.DOWN) }),
         WaitUntilCommand { robot.arm.pivotPosition <= ArmTuning.pivotHorizontalPosition + 5.0 },
         openClaw().alongWith(WaitUntilCommand { robot.arm.pivotIsFinished() })
     )
-
-    fun park() = SequentialCommandGroup(
-        FollowTrajectorySequence(traj.park()),
-        InstantCommand({ robot.arm.movePivot(ArmTuning.pivotUpPosition - 2.0) })
-    )
-
 }

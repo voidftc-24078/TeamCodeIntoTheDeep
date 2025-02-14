@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 import com.acmerobotics.roadrunner.geometry.Pose2d
+import com.acmerobotics.roadrunner.geometry.Vector2d
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.RepeatCommand
 import com.arcrobotics.ftclib.command.button.Button
@@ -21,7 +22,7 @@ class TeleopITD : BaseOpMode() {
     override fun initialize() {
         robot.hang.isEnabled = true
         traj = Trajectories(robot, side)
-        cmds = Commands(robot, traj, driver, slideAdjustSpeed)
+        cmds = Commands(robot, driver, slideAdjustSpeed)
 
         commandScheduler.schedule(RepeatCommand(cmds.slideAdjustCommand()))
 
@@ -62,13 +63,7 @@ class TeleopITD : BaseOpMode() {
     }
 
     override fun periodic() {
-        robot.odometry.setWeightedDrivePower(
-            Pose2d(
-                driver.leftY,
-                -driver.leftX,
-                Math.toRadians(-driver.rightX * turnSpeed)
-            )
-        )
+        robot.drivetrain.drive(Vector2d(driver.leftY, -driver.leftX), -driver.rightX, true)
         val poseEstimate = robot.odometry.poseEstimate
         telemetry.addData("x", poseEstimate.x)
         telemetry.addData("y", poseEstimate.y)
