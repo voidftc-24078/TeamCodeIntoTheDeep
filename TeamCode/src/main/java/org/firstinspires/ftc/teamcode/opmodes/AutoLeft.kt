@@ -34,10 +34,10 @@ open class AutoLeft() : BaseOpMode() {
                 cmds.prepPickup(),
                 FollowTrajectorySequence(traj.pushPreload),
                 FollowTrajectorySequence(traj.getSample(1)),
-                cmds.deliverSampleToBasket(HighLow.HIGH),
+                acmds.deliverSampleToBasket(HighLow.HIGH),
                 cmds.comeBack(),
                 FollowTrajectorySequence(traj.getNextSample(2)),
-                cmds.deliverSampleToBasket(HighLow.HIGH),
+                acmds.deliverSampleToBasket(HighLow.HIGH),
                 cmds.comeBack(),
                 acmds.park()
             )

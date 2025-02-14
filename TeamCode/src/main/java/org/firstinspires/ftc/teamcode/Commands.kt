@@ -103,7 +103,7 @@ class Commands (
         InstantCommand({ specimenToggle = true }),
         ParallelCommandGroup(
             slideSet(SlideState.IN),
-            pivotMove(35.0),
+            pivotMove(28.0),
             wristDown(),
             openClaw()
         )
@@ -235,19 +235,6 @@ class Commands (
             return !robot.odometry.isBusy
         }
     }
-
-    fun deliverSampleToBasket(basket: HighLow) = SequentialCommandGroup(
-        closeClaw(),
-        basket(basket),
-        openClaw(),
-        wristDown(),
-        ParallelCommandGroup(
-            closeClaw(),
-            pivotSet(PivotState.MIDDLE),
-            slideSet(SlideState.SLIGHTLYOUT)
-        ),
-        WaitCommand(500)
-    )
 
     fun comeBack() = SequentialCommandGroup(
         InstantCommand({ robot.arm.setPivot(PivotState.DOWN) }),

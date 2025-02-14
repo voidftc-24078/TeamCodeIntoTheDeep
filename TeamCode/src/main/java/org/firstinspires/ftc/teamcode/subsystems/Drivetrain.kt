@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
 import com.acmerobotics.roadrunner.geometry.Vector2d
+
 import com.arcrobotics.ftclib.command.SubsystemBase
 import com.arcrobotics.ftclib.controller.PIDController
 import com.qualcomm.robotcore.hardware.DcMotorEx
-import com.qualcomm.robotcore.hardware.PIDCoefficients
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.math.Angle
+import org.firstinspires.ftc.teamcode.math.Angle.norm
 import org.firstinspires.ftc.teamcode.subsystems.Odometry.HEADING_PID
 import org.firstinspires.ftc.teamcode.tuning.DriveTuning
 import kotlin.math.abs
@@ -22,12 +24,12 @@ class Drivetrain(
     val config = DriveTuning
     val headingPid = PIDController(HEADING_PID.kP, HEADING_PID.kI, HEADING_PID.kD)
 
-    var hSP: Double = odometry.poseEstimate.heading
+    var hSP = norm(odometry.poseEstimate.heading)
     var pTurn = 0.0
 
-    fun drive(move: Vector2d, turnSpeed: Double, rotControl: Boolean) {
-        if (rotControl) {
-            hSP += turnSpeed * config.turnSpeed
+    fun drive(move: Vector2d, turnSpeed: Double) {
+        if (config.rotControl) {
+            hSP = norm(hSP + (turnSpeed * config.turnSpeed))
 
             pTurn = headingPid.calculate(odometry.poseEstimate.heading, hSP)
         } else {

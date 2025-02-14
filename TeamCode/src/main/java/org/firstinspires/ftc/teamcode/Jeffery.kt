@@ -132,15 +132,14 @@ class Jeffery(val opMode: OpMode) {
         // Subsystems
         arm = Arm(slideMotor, pivotMotor, opMode.telemetry, armEndStop)
         imu = Imu(theImu, opMode.telemetry)
-        drivetrain = Drivetrain(fl, fr, bl, br, encoderResolution, drivetrainTelemetry, imu)
-        grip = Grip(clawServo, wristServo, telemetry, arm)
         odometry = Odometry(hwMap, fl, fr, bl, br, batteryVoltageSensor, xodo_l, xodo_r, yodo)
+        drivetrain = Drivetrain(fl, fr, bl, br, odometry, telemetry)
+        grip = Grip(clawServo, wristServo, telemetry, arm)
         hang = Hang(leftLift, rightLift, telemetry)
 
         // Init Subsystems
         arm.init()
         imu.init()
-        drivetrain.init()
         hang.init()
     }
 

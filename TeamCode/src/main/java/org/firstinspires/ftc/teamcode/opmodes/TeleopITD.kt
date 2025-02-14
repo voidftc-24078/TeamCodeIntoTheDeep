@@ -63,7 +63,7 @@ class TeleopITD : BaseOpMode() {
     }
 
     override fun periodic() {
-        robot.drivetrain.drive(Vector2d(driver.leftY, -driver.leftX), -driver.rightX, true)
+        robot.drivetrain.drive(Vector2d(driver.leftY, -driver.leftX), -driver.rightX)
         val poseEstimate = robot.odometry.poseEstimate
         telemetry.addData("x", poseEstimate.x)
         telemetry.addData("y", poseEstimate.y)
