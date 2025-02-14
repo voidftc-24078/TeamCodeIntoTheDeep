@@ -224,7 +224,7 @@ class Commands //        robot=Robot;
     )
 
     fun park() = SequentialCommandGroup(
-        FollowTrajectorySequence(traj.park),
+        FollowTrajectorySequence(traj.park()),
         InstantCommand({ robot.arm.movePivot(Arm.pivotUpPosition - 2.0) })
     )
 

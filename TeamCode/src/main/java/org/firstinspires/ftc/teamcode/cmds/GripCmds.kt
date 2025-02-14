@@ -1,13 +1,12 @@
 package org.firstinspires.ftc.teamcode.cmds
 
 import org.firstinspires.ftc.teamcode.Jeffery
+import org.firstinspires.ftc.teamcode.subsystems.Grip
 import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.states.ClawState
-import org.firstinspires.ftc.teamcode.states.PivotState
-import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.states.WristState
 
-val grip = Jeffery.getInstance().grip
+val grip: Grip = Jeffery.getInstance().grip
 
 fun clawSet(state: ClawState) = cmd {
     onInitialize {

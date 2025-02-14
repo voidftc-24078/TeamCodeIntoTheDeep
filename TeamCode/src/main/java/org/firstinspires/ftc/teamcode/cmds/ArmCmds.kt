@@ -2,10 +2,11 @@ package org.firstinspires.ftc.teamcode.cmds
 
 import org.firstinspires.ftc.teamcode.Jeffery
 import org.firstinspires.ftc.teamcode.builder.cmd
+import org.firstinspires.ftc.teamcode.subsystems.Arm
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
 
-val arm = Jeffery.getInstance().arm
+val arm: Arm = Jeffery.getInstance().arm
 
 fun pivotMove(pos: Double) = cmd {
     onInitialize {
@@ -33,6 +34,7 @@ fun slideSet(state: SlideState) = cmd {
         arm.slideIsFinished
     }
 }
+
 fun slideMove(pos: Double) = cmd {
     onInitialize {
         arm.moveSlide(pos)

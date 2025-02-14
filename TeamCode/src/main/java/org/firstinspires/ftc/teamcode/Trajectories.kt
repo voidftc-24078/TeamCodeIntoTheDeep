@@ -26,23 +26,28 @@ class Trajectories(val side: Side?) {
     val forwardDir: Double = Math.toRadians(270.0)
     val trajSeqBuilder = robot.odometry.trajectorySequenceBuilder(robot.odometry.poseEstimate)
     val trajBuilder = robot.odometry.trajectoryBuilder(robot.odometry.poseEstimate)
+
     val getFirstSampleSpline: TrajectorySequence = trajSeqBuilder
             .splineTo(Poses.firstSamplePos, forwardDir)
             .build()
+
     val pushPreload: TrajectorySequence = trajSeqBuilder
             .setAccelConstraint(Odometry.getAccelerationConstraint(50.0))
             .strafeTo(Vector2d(56.0, initPose.y - 2))
             .resetAccelConstraint()
             .strafeRight(8.0)
             .build()
+
     fun getSample(sample: Int) = trajSeqBuilder
-            .strafeTo(Vector2d(
-                Poses.firstSamplePos.x+(9.8*(sample-1)),
-                Poses.firstSamplePos.y
-            )).build()
+        .strafeTo(Vector2d(
+            Poses.firstSamplePos.x+(9.8*(sample-1)),
+            Poses.firstSamplePos.y
+        )).build()
+
     val toHighBasket: TrajectorySequence = trajSeqBuilder // goto high basket
         .lineToSplineHeading(Poses.backFacingBasket)
         .build()
+
     fun getNextSample(sample: Int): TrajectorySequence = trajSeqBuilder // get another sample
             .lineToSplineHeading(
                 Pose2d(
@@ -66,16 +71,13 @@ class Trajectories(val side: Side?) {
             .resetConstraints()
             .build()
 
-    //        TrajectorySequence goToChamber = robot.odometry.trajectorySequenceBuilder(initPose)
-    //                .setAccelConstraint(Odometry.getAccelerationConstraint(40.0))
-    //                .splineTo(chamberPos,forwardDir)
-    //                .build();
-    var park: TrajectorySequence = trajSeqBuilder
-            //                .setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
-            //                .setVelConstraint(Odometry.getVelocityConstraint(50.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
-            .lineToSplineHeading(Poses.infrontOfParkPose) //                .resetConstraints()
-            .lineToSplineHeading(Poses.ascentParkPos)
-            .build()
+    fun park(): TrajectorySequence = trajSeqBuilder
+        //.setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
+        //.setVelConstraint(Odometry.getVelocityConstraint(50.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
+        .lineToSplineHeading(Poses.infrontOfParkPose)
+        //.resetConstraints()
+        .lineToSplineHeading(Poses.ascentParkPos)
+        .build()
 
     companion object {
         lateinit var instance: Trajectories
