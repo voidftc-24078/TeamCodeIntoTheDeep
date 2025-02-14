@@ -31,7 +31,7 @@ class Jeffery(val opMode: OpMode) {
     lateinit var clawServo: Servo
 
     lateinit var fl: DcMotorEx
-    lateinit var fr: DcMotorEx
+    lateinit var fr: DcMotorEx 
     lateinit var bl: DcMotorEx
     lateinit var br: DcMotorEx
 
