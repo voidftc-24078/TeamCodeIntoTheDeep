@@ -16,7 +16,7 @@ import kotlin.math.abs
 
 @Disabled
 open class BaseOpMode : OpMode() {
-    var autonomous: Boolean = false
+    @JvmField var autonomous: Boolean = false
     var alliance: Alliance? = null
     var side: Side? = null
     private val runtime = ElapsedTime()
@@ -79,9 +79,9 @@ open class BaseOpMode : OpMode() {
     }
 
     companion object {
-        var pivotAdjustSpeed: Double = 0.5
-        var slideAdjustSpeed: Double = 0.1
-        var hangAdjustSpeed: Double = 0.01
-        var turnSpeed: Double = 50.0
+        @JvmField var pivotAdjustSpeed: Double = 0.5
+        @JvmField var slideAdjustSpeed: Double = 0.1
+        @JvmField var hangAdjustSpeed: Double = 0.01
+        @JvmField var turnSpeed: Double = 50.0
     }
 }
