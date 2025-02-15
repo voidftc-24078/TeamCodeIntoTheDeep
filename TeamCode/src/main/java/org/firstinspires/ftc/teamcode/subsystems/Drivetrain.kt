@@ -33,7 +33,7 @@ class Drivetrain(
 
             pTurn = headingPid.calculate(odometry.poseEstimate.heading, hSP)
         } else {
-            pTurn = turnSpeed
+            pTurn = turnSpeed * config.turnScale
         }
 
         var flP = move.x - move.y + pTurn

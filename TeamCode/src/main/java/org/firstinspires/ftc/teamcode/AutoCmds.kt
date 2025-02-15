@@ -28,8 +28,9 @@ class AutoCmds(
     )
 
     fun chamber(specimen: Int) = SequentialCommandGroup(
-        cmds.depositSpecimen(),
-        FollowTrajectorySequence(traj.driveToChamber(specimen)),
+        cmds.depositSpecimen().alongWith(
+            FollowTrajectorySequence(traj.driveToChamber(specimen))
+        ),
         cmds.hookSpecimen(),
         cmds.openClaw(),
         cmds.getSpecimen()
@@ -48,7 +49,8 @@ class AutoCmds(
         WaitCommand(500)
     )
 
-//    fun getSpecimen() = SequentialCommandGroup(
-//        traj.
-//    )
+    fun getSpecimen() = SequentialCommandGroup(
+        FollowTrajectorySequence(traj.driveToGetSpecimen()),
+        WaitCommand(500)
+    )
 }

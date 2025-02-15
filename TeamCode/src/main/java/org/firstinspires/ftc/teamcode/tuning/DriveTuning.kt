@@ -7,4 +7,5 @@ import java.lang.Math.toRadians
 object DriveTuning {
     @JvmField var turnSpeed = toRadians(0.1)
     @JvmField var rotControl = false
+    @JvmField var turnScale = 0.7
 }

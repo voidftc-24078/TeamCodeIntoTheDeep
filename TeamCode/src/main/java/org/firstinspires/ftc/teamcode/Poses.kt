@@ -25,6 +25,6 @@ object Poses {
     @JvmField var leftStartPos: Pose2d = Pose2d(35.5, 60.0, toRadians(270.0))
     @JvmField var rightStartPos: Pose2d = Pose2d(-12.0, 60.0, toRadians(270.0))
 
-    @JvmField var chamberPos: Pose2d = Pose2d(0.0, 32.0, toRadians(0.0))
-    @JvmField var getSpecimenPos: Pose2d = Pose2d(-36.0, 60.0, toRadians(0.0))
+    @JvmField var chamberPos: Pose2d = Pose2d(0.0, 32.0, toRadians(90.0))
+    @JvmField var getSpecimenPos: Pose2d = Pose2d(-36.0, 60.0, toRadians(90.0))
 }

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
+import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.AutoCmds
 import org.firstinspires.ftc.teamcode.Commands
@@ -30,11 +31,11 @@ open class AutoRight() : BaseOpMode() {
     }
 
     override fun start() {
-        commandScheduler.schedule(cmds.initCommand().andThen(
+        commandScheduler.schedule(cmds.initCommand().andThen(WaitCommand(500).andThen(
             SequentialCommandGroup(
                 acmds.chamber(0),
-
             )
+        )
         ))
     }
 

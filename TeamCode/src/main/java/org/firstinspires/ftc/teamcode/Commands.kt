@@ -129,6 +129,13 @@ class Commands (
         closeClaw()
     )
 
+    fun initRightCommand() = ParallelCommandGroup(
+        pivotSet(PivotState.DOWN),
+        slideSet(SlideState.IN),
+        wristUp(),
+        closeClaw()
+    )
+
     fun goBasket(basket: HighLow) = SequentialCommandGroup(
         // move the pivot and slide to go to the high basket, depositing back
         pivotSet(PivotState.DEPOSITBACK).alongWith(
@@ -198,8 +205,7 @@ class Commands (
 
     fun hookSpecimen() = SequentialCommandGroup(
         slideSet(SlideState.SLIGHTLYOUT),
-        ScheduleCommand(pivotMove(87.0)),
-        WaitCommand(500)
+        pivotMove(87.0).raceWith(WaitCommand(500))
     )
 
     class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
