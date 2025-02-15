@@ -137,7 +137,7 @@ class Commands (
                 slideSet(SlideState.LOWBASKET)
             ) { basket == HighLow.HIGH }
         ),
-        wristDown()
+        wristUp()
     )
 
     fun getDownFromBasketCommand() = SequentialCommandGroup(
