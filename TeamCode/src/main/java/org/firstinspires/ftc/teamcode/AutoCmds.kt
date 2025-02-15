@@ -31,7 +31,7 @@ class AutoCmds(
         cmds.depositSpecimen(),
         FollowTrajectorySequence(traj.driveToChamber(specimen)),
         cmds.hookSpecimen(),
-        cmds.openClaw(), 
+        cmds.openClaw(),
         cmds.getSpecimen()
     )
 
