@@ -103,7 +103,7 @@ class Commands (
         InstantCommand({ specimenToggle = true }),
         ParallelCommandGroup(
             slideSet(SlideState.IN),
-            pivotMove(28.0),
+            pivotMove(30.0),
             wristDown(),
             openClaw()
         )

@@ -9,7 +9,7 @@ object ArmTuning {
     @JvmField var slideOutPosition: Double = 16.0
     @JvmField var slideInPosition: Double = 0.0
 
-    @JvmField var slideHighBasketPosition: Double = 18.0
+    @JvmField var slideHighBasketPosition: Double = 19.0
     @JvmField var slideLowBasketPosition: Double = 0.0
     @JvmField var slideHighChamberPosition: Double = 0.0
     @JvmField var slideLowChamberPosition: Double = 0.0
