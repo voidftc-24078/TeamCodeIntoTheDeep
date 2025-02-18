@@ -25,7 +25,7 @@ open class AutoRight() : BaseOpMode() {
     }
 
     override fun initialize() {
-//        robot.auto = true
+        robot.auto = true
         traj = Trajectories(robot, side)
         cmds = Commands(robot, driver, slideAdjustSpeed)
         acmds = AutoCmds(robot, traj, cmds, driver)

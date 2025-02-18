@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.util.Encoder
 import org.firstinspires.ftc.teamcode.util.LynxModuleUtil
 import java.util.Arrays
 
-class Jeffery(val opMode: OpMode) {
+class Jeffery(val opMode: OpMode, var auto: Boolean = false) {
     lateinit var telemetry: Telemetry
     private val drivetrainTelemetry: Telemetry.Item? = null
     lateinit var hwMap: HardwareMap
@@ -56,11 +56,7 @@ class Jeffery(val opMode: OpMode) {
 
     lateinit var theImu: IMU
 
-//    var auto = false
-
     lateinit var batteryVoltageSensor: VoltageSensor
-
-    var lastPose = Pose2d(0.0,0.0,0.0)
 
     fun init() {
         instance = this

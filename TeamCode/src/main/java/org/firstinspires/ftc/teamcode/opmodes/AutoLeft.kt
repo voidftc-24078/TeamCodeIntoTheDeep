@@ -4,7 +4,6 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.AutoCmds
 import org.firstinspires.ftc.teamcode.Commands
-import org.firstinspires.ftc.teamcode.Commands.FollowTrajectorySequence
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.HighLow
@@ -23,7 +22,7 @@ open class AutoLeft() : BaseOpMode() {
     }
 
     override fun initialize() {
-//        robot.auto = true
+        robot.auto = true
         traj = Trajectories(robot, side)
         cmds = Commands(robot, driver, slideAdjustSpeed)
         acmds = AutoCmds(robot, traj, cmds, driver)
@@ -50,9 +49,6 @@ open class AutoLeft() : BaseOpMode() {
         telemetry.addData("x", poseEstimate.x)
         telemetry.addData("y", poseEstimate.y)
         telemetry.addData("h", poseEstimate.heading)
-        telemetry.addData("lastPose x", robot.lastPose.x)
-        telemetry.addData("lastPose y", robot.lastPose.y)
-        telemetry.addData("lastPose h", robot.lastPose.heading)
     }
 }
 

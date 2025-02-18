@@ -2,11 +2,9 @@ package org.firstinspires.ftc.teamcode.opmodes
 
 import com.acmerobotics.roadrunner.geometry.Pose2d
 import com.acmerobotics.roadrunner.geometry.Vector2d
-import com.acmerobotics.roadrunner.trajectory.Trajectory
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.Commands
-import org.firstinspires.ftc.teamcode.Commands.FollowTrajectory
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
@@ -21,7 +19,7 @@ class AutoTest2 : BaseOpMode() {
     lateinit var traj: Trajectories
 
     override fun initialize() {
-//        robot.auto = true
+        robot.auto = true
         traj = Trajectories(robot, side)
         cmds = Commands(robot, driver, slideAdjustSpeed)
         alliance = Alliance.BLUE

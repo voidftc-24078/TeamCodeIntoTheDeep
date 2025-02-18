@@ -15,14 +15,13 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
     val initPose: Pose2d
     init {
         initPose = if (side == Side.LEFT) {
-            Poses.leftStartPos
-        } else if (side==null) {
-            Poses.ascentParkPos
-        } else {
+            Poses.leftStartPos 
+        } else if (side == Side.RIGHT) {
             Poses.rightStartPos
+        } else {
+            PoseStorage.pose
         }
         robot.odometry.poseEstimate = initPose
-        robot.lastPose=initPose
     }
     val forwardDir: Double = toRadians(270.0)
 

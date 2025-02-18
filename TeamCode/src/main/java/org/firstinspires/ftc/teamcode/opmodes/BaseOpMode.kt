@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.robotcore.external.JavaUtil
 import org.firstinspires.ftc.teamcode.Jeffery
+import org.firstinspires.ftc.teamcode.PoseStorage
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
 import kotlin.math.abs
@@ -44,7 +45,9 @@ open class BaseOpMode : OpMode() {
 
         initialize()
 
-//        robot.opModeInit()
+        if (!robot.auto) {
+            robot.odometry.poseEstimate = PoseStorage.pose
+        }
     }
 
     fun driveBasic(speed: Float) {
@@ -75,6 +78,7 @@ open class BaseOpMode : OpMode() {
 
     override fun loop() {
         commandScheduler.run()
+        PoseStorage.pose = robot.odometry.poseEstimate
         robot.loop()
         periodic()
     }

@@ -224,10 +224,6 @@ class Commands (
             robot.odometry.update()
         }
 
-        override fun end(interrupted: Boolean) {
-            robot.lastPose = trajectorySequence.end()
-        }
-
         override fun isFinished(): Boolean {
             return !robot.odometry.isBusy
         }
@@ -243,10 +239,6 @@ class Commands (
 
         override fun execute() {
             robot.odometry.update()
-        }
-
-        override fun end(interrupted: Boolean) {
-            robot.lastPose = trajectory.end()
         }
 
         override fun isFinished(): Boolean {
