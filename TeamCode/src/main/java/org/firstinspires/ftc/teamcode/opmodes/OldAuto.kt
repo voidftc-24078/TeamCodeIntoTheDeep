@@ -26,7 +26,7 @@ class OldAuto() : BaseOpMode() {
     val initPose = Pose2d(35.5, 60.0, Math.toRadians(270.0))
     var commands: Commands? = null
     override fun initialize() {
-        autonomous = true
+//        robot.auto = true
         commands = Commands(robot, driver, slideAdjustSpeed)
         robot.odometry.poseEstimate = initPose
     }

@@ -102,6 +102,7 @@ class Arm(// create arm object and initialize it.
             SlideState.HIGHCHAMBER -> config.slideHighChamberPosition
             SlideState.SUBMERSIBLE -> config.slideSubmersiblePosition
             SlideState.SLIGHTLYOUT -> config.slideSlightlyOutPosition
+            SlideState.CLIP -> config.slideClipPos
         }
     }
 
@@ -142,10 +143,16 @@ class Arm(// create arm object and initialize it.
         }
     }
 
-    fun slideIsFinished(): Boolean = abs(pivotPid.positionError) <= config.pivotTolerance
-    fun pivotIsFinished(): Boolean = abs(slidePid.positionError) <= config.slideTolerance
+    fun slideIsFinished(): Boolean {
+        update()
+        return abs(slidePid.positionError) <= config.slideTolerance
+    }
+    fun pivotIsFinished(): Boolean {
+        update()
+        return abs(pivotPid.positionError) <= config.pivotTolerance
+    }
 
-    override fun periodic() {
+    fun update() {
         val slideTicks = -slide.currentPosition.toDouble()
         // unwrap the spool to get extension position to compare to
         // circumference of a circle is pi*diameter
@@ -158,14 +165,16 @@ class Arm(// create arm object and initialize it.
         if (isEnabled) {
             pivot.power = pivotPid.calculate(pivotPosition, pivotSetpoint)
         }
+    }
+
+    override fun periodic() {
+        update()
 
         telemetry.addData("pivot state", pivotState)
         telemetry.addData("slide state", slideState)
         telemetry.addData("pivot setpoint", pivotSetpoint)
         telemetry.addData("slide setpoint", slideSetpoint)
-        telemetry.addData("slide ticks", slideTicks)
         telemetry.addData("slide position", slidePosition)
-        telemetry.addData("pivot ticks", pivotTicks)
         telemetry.addData("pivot position", pivotPosition)
         telemetry.addData("pivotIsFinished", pivotIsFinished())
         telemetry.addData("slideIsFinished", slideIsFinished())

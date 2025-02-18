@@ -16,7 +16,6 @@ import kotlin.math.abs
 
 @Disabled
 open class BaseOpMode : OpMode() {
-    @JvmField var autonomous: Boolean = false
     var alliance: Alliance? = null
     var side: Side? = null
     private val runtime = ElapsedTime()
@@ -44,6 +43,8 @@ open class BaseOpMode : OpMode() {
         robot.init()
 
         initialize()
+
+//        robot.opModeInit()
     }
 
     fun driveBasic(speed: Float) {

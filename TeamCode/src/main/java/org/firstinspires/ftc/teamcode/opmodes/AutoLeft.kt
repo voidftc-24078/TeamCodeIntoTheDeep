@@ -22,7 +22,7 @@ open class AutoLeft() : BaseOpMode() {
     }
 
     override fun initialize() {
-        autonomous = true
+//        robot.auto = true
         traj = Trajectories(robot, side)
         cmds = Commands(robot, driver, slideAdjustSpeed)
         acmds = AutoCmds(robot, traj, cmds, driver)
@@ -48,7 +48,10 @@ open class AutoLeft() : BaseOpMode() {
         val poseEstimate = robot.odometry.poseEstimate
         telemetry.addData("x", poseEstimate.x)
         telemetry.addData("y", poseEstimate.y)
-        telemetry.addData("heading", poseEstimate.heading)
+        telemetry.addData("h", poseEstimate.heading)
+        telemetry.addData("lastPose x", robot.lastPose.x)
+        telemetry.addData("lastPose y", robot.lastPose.y)
+        telemetry.addData("lastPose h", robot.lastPose.heading)
     }
 }
 

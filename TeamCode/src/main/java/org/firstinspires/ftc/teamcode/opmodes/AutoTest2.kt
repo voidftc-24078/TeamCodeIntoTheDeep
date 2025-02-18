@@ -10,6 +10,8 @@ import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
+import org.firstinspires.ftc.teamcode.util.trajBuilder
+import org.firstinspires.ftc.teamcode.util.trajSeqBuilder
 
 @Autonomous(name = "circle field")
 class AutoTest2 : BaseOpMode() {
@@ -17,7 +19,7 @@ class AutoTest2 : BaseOpMode() {
     lateinit var traj: Trajectories
 
     override fun initialize() {
-        autonomous = true
+//        robot.auto = true
         traj = Trajectories(robot, side)
         cmds = Commands(robot, driver, slideAdjustSpeed)
         alliance = Alliance.BLUE
@@ -25,7 +27,7 @@ class AutoTest2 : BaseOpMode() {
     }
 
     override fun start() {
-        val circleField: TrajectorySequence = traj.trajSeqBuilder()
+        val circleField: TrajectorySequence = trajSeqBuilder()
             .lineToConstantHeading(Vector2d(traj.initPose.x, -32.0))
             .splineTo(Vector2d(-16.0, -50.0), Math.toRadians(180.0))
             .splineTo(Vector2d(-36.0, -40.0), Math.toRadians(90.0))
@@ -37,7 +39,7 @@ class AutoTest2 : BaseOpMode() {
             SequentialCommandGroup(
                 Commands.FollowTrajectorySequence(circleField),
                 cmds.intakeCommand().andThen(
-                    FollowTrajectory(traj.trajBuilder()
+                    FollowTrajectory(trajBuilder()
                         .back(25.0)
                         .build()
                     )

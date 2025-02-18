@@ -6,10 +6,12 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.arcrobotics.ftclib.gamepad.GamepadEx
 import org.firstinspires.ftc.teamcode.Commands.FollowTrajectorySequence
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning
+import org.firstinspires.ftc.teamcode.util.run
 
 class AutoCmds(
     val robot: Jeffery,
@@ -19,19 +21,19 @@ class AutoCmds(
 ) {
     fun basket(basket: HighLow) = ParallelCommandGroup(
         cmds.goBasket(basket),
-        FollowTrajectorySequence(traj.toBasket)
+        traj.toBasket.run()
     )
 
     fun park() = SequentialCommandGroup(
-        FollowTrajectorySequence(traj.park()),
+        traj.park().run(),
         InstantCommand({ robot.arm.movePivot(ArmTuning.pivotUpPosition - 2.0) })
     )
 
     fun chamber(specimen: Int) = SequentialCommandGroup(
         cmds.depositSpecimen().alongWith(
-            FollowTrajectorySequence(traj.driveToChamber(specimen))
+            traj.driveToChamber(specimen).run()
         ),
-        cmds.hookSpecimen(),
+        cmds.hookSpecimenAuto(),
         cmds.openClaw(),
         cmds.getSpecimen()
     )
@@ -50,7 +52,12 @@ class AutoCmds(
     )
 
     fun getSpecimen() = SequentialCommandGroup(
-        FollowTrajectorySequence(traj.driveToGetSpecimen()),
-        WaitCommand(500)
+        cmds.getSpecimen().alongWith(traj.driveToGetSpecimen().run()),
+        cmds.closeClaw()
+    )
+
+    fun pushRightSpikeMarks() = ParallelCommandGroup(
+        cmds.wristUp(), cmds.closeClaw(),
+        traj.pushRightSpikes().run()
     )
 }

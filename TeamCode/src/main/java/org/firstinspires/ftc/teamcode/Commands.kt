@@ -110,7 +110,7 @@ class Commands (
     )
 
     fun toggleSpecimen() = ConditionalCommand(
-        depositSpecimen().andThen(
+        depositSpecimen().alongWith(
             InstantCommand({ specimenToggle = false })
         ), hookSpecimen().andThen(getSpecimen())
     ) { specimenToggle }
@@ -167,7 +167,7 @@ class Commands (
 
     fun pickupCommand() = ParallelCommandGroup(
         pivotSet(PivotState.DOWN),
-        slideSet(SlideState.IN),
+        slideSet(SlideState.SLIGHTLYOUT),
         wristDown()
     )
 
@@ -200,13 +200,16 @@ class Commands (
 
     fun depositSpecimen() = SequentialCommandGroup(
         closeClaw(),
+//        slideMove(0.25),
         pivotSet(PivotState.UP).alongWith(wristUp())
     )
 
     fun hookSpecimen() = SequentialCommandGroup(
-        slideSet(SlideState.SLIGHTLYOUT),
+        slideSet(SlideState.CLIP),
         pivotMove(87.0).raceWith(WaitCommand(500))
     )
+
+    fun hookSpecimenAuto() = pivotMove(87.0).raceWith(WaitCommand(500))
 
     class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
         CommandBase() {
@@ -218,6 +221,10 @@ class Commands (
 
         override fun execute() {
             robot.odometry.update()
+        }
+
+        override fun end(interrupted: Boolean) {
+            robot.lastPose = trajectorySequence.end()
         }
 
         override fun isFinished(): Boolean {
@@ -235,6 +242,10 @@ class Commands (
 
         override fun execute() {
             robot.odometry.update()
+        }
+
+        override fun end(interrupted: Boolean) {
+            robot.lastPose = trajectory.end()
         }
 
         override fun isFinished(): Boolean {

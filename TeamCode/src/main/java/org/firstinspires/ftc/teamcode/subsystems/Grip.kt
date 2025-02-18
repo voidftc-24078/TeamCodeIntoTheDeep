@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.tuning.ArmTuning
 import java.util.concurrent.TimeUnit
 
 @Config
-class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry, var arm: Arm) :
+class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry) :
     SubsystemBase() {
     var clawState: ClawState? = null
     var wristState: WristState? = null
@@ -30,6 +30,7 @@ class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry
             return
         }
         clawState = state
+        // We can change the value of any variable/constant of FollowerConstants.
         when (state) {
             ClawState.OPEN -> moveClaw(clawOpenPosition)
             ClawState.CLOSED -> moveClaw(clawClosePosition)
@@ -42,9 +43,9 @@ class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry
         }
         when (state) {
             WristState.UP -> {
-                if (arm.pivotSetpoint <= ArmTuning.pivotHorizontalPosition) {
-                    return
-                }
+//                if (arm.pivotSetpoint <= ArmTuning.pivotHorizontalPosition && !auto) {
+//                    return
+//                }
                 moveWrist(wristUpPosition)
             }
 

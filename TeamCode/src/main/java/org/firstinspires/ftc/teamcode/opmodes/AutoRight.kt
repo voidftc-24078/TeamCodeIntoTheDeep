@@ -1,16 +1,16 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
+import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
 import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.AutoCmds
 import org.firstinspires.ftc.teamcode.Commands
-import org.firstinspires.ftc.teamcode.Commands.FollowTrajectorySequence
 import org.firstinspires.ftc.teamcode.Trajectories
-import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.states.Alliance
-import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
+import org.firstinspires.ftc.teamcode.util.turn
+import java.lang.Math.toRadians
 
 @Autonomous(name = "AutoRight")
 open class AutoRight() : BaseOpMode() {
@@ -24,18 +24,20 @@ open class AutoRight() : BaseOpMode() {
     }
 
     override fun initialize() {
-        autonomous = true
+//        robot.auto = true
         traj = Trajectories(robot, side)
         cmds = Commands(robot, driver, slideAdjustSpeed)
         acmds = AutoCmds(robot, traj, cmds, driver)
     }
 
     override fun start() {
-        commandScheduler.schedule(cmds.initCommand().andThen(WaitCommand(500).andThen(
+        commandScheduler.schedule(cmds.initRightCommand().alongWith(
             SequentialCommandGroup(
                 acmds.chamber(0),
+                acmds.pushRightSpikeMarks(),
+                turn(toRadians(180.0))
+//                acmds.getSpecimen()
             )
-        )
         ))
     }
 

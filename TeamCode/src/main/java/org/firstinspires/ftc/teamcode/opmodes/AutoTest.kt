@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 class AutoTest : BaseOpMode() {
     var traj: Trajectory? = null
     override fun initialize() {
-        autonomous = true
+//        robot.auto = true
         traj = robot.odometry.trajectoryBuilder(Pose2d())
             .splineTo(Vector2d(x, y), 0.0)
             .build()

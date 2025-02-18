@@ -27,4 +27,8 @@ object Poses {
 
     @JvmField var chamberPos: Pose2d = Pose2d(0.0, 32.0, toRadians(90.0))
     @JvmField var getSpecimenPos: Pose2d = Pose2d(-36.0, 60.0, toRadians(90.0))
+
+    @JvmField var dPush: Double = 55.0
+    @JvmField var fSampleX: Double = -42.0
+    @JvmField var ss: Double = 9.8
 }

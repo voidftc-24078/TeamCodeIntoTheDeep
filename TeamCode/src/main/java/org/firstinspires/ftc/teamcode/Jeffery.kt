@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode
 
+import com.acmerobotics.roadrunner.geometry.Pose2d
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.hardware.DcMotor
@@ -55,7 +56,11 @@ class Jeffery(val opMode: OpMode) {
 
     lateinit var theImu: IMU
 
+//    var auto = false
+
     lateinit var batteryVoltageSensor: VoltageSensor
+
+    var lastPose = Pose2d(0.0,0.0,0.0)
 
     fun init() {
         instance = this
@@ -134,7 +139,7 @@ class Jeffery(val opMode: OpMode) {
         imu = Imu(theImu, opMode.telemetry)
         odometry = Odometry(hwMap, fl, fr, bl, br, batteryVoltageSensor, xodo_l, xodo_r, yodo)
         drivetrain = Drivetrain(fl, fr, bl, br, odometry, telemetry)
-        grip = Grip(clawServo, wristServo, telemetry, arm)
+        grip = Grip(clawServo, wristServo, telemetry)
         hang = Hang(leftLift, rightLift, telemetry)
 
         // Init Subsystems
@@ -146,6 +151,10 @@ class Jeffery(val opMode: OpMode) {
     fun loop() {
         odometry.update()
     }
+
+//    fun opModeInit() {
+//        grip.auto = auto
+//    }
 
     companion object {
         lateinit var instance: Jeffery
