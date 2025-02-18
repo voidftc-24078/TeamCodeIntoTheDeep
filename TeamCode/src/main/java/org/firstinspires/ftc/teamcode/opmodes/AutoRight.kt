@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
+import org.firstinspires.ftc.teamcode.util.toRadians
 import org.firstinspires.ftc.teamcode.util.turn
 import java.lang.Math.toRadians
 
@@ -35,7 +36,7 @@ open class AutoRight() : BaseOpMode() {
             SequentialCommandGroup(
                 acmds.chamber(0),
                 acmds.pushRightSpikeMarks(),
-                turn(toRadians(180.0))
+                turn(180.0.toRadians())
 //                acmds.getSpecimen()
             )
         ))

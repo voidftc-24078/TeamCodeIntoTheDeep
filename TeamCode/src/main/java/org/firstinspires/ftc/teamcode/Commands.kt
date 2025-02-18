@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode
 
+import com.acmerobotics.roadrunner.geometry.Pose2d
 import com.acmerobotics.roadrunner.trajectory.Trajectory
 import com.arcrobotics.ftclib.command.CommandBase
 import com.arcrobotics.ftclib.command.ConditionalCommand
@@ -250,6 +251,58 @@ class Commands (
 
         override fun isFinished(): Boolean {
             return !robot.odometry.isBusy
+        }
+    }
+
+    class Run(val traj: (Pose2d) -> TrajectorySequence): CommandBase() {
+        private lateinit var innerCommand: FollowTrajectorySequence
+
+        override fun initialize() {
+            // Get the current pose at the moment the command is initialized.
+            val currentPose = Jeffery.instance.odometry.poseEstimate
+            // Build the trajectory using the lambda.
+            val trajectorySequence = traj(currentPose)
+            // Create the inner command with the freshly built trajectory.
+            innerCommand = FollowTrajectorySequence(trajectorySequence)
+            innerCommand.initialize()
+        }
+
+        override fun execute() {
+            innerCommand.execute()
+        }
+
+        override fun end(interrupted: Boolean) {
+            innerCommand.end(interrupted)
+        }
+
+        override fun isFinished(): Boolean {
+            return innerCommand.isFinished()
+        }
+    }
+    
+    class RunTraj(val traj: (Pose2d) -> Trajectory): CommandBase() {
+        private lateinit var innerCommand: FollowTrajectory
+
+        override fun initialize() {
+            // Get the current pose at the moment the command is initialized.
+            val currentPose = Jeffery.instance.odometry.poseEstimate
+            // Build the trajectory using the lambda.
+            val trajectory = traj(currentPose)
+            // Create the inner command with the freshly built trajectory.
+            innerCommand = FollowTrajectory(trajectory)
+            innerCommand.initialize()
+        }
+
+        override fun execute() {
+            innerCommand.execute()
+        }
+
+        override fun end(interrupted: Boolean) {
+            innerCommand.end(interrupted)
+        }
+
+        override fun isFinished(): Boolean {
+            return innerCommand.isFinished()
         }
     }
 

@@ -31,4 +31,5 @@ object Poses {
     @JvmField var dPush: Double = 55.0
     @JvmField var fSampleX: Double = -42.0
     @JvmField var ss: Double = 9.8
+    @JvmField var specimenSpacing: Double = 3.5
 }

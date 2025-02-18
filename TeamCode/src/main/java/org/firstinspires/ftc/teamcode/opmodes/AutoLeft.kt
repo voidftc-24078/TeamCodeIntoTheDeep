@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
+import org.firstinspires.ftc.teamcode.util.run
 
 @Autonomous(name = "AutoLeft")
 open class AutoLeft() : BaseOpMode() {
@@ -32,11 +33,11 @@ open class AutoLeft() : BaseOpMode() {
         commandScheduler.schedule(cmds.initCommand().andThen(
             SequentialCommandGroup(
                 cmds.prepPickup(),
-                FollowTrajectorySequence(traj.pushPreload),
-                FollowTrajectorySequence(traj.getSample(1)),
+                traj.pushPreload().run(),
+                traj.getSample(1).run(),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
                 cmds.comeBack(),
-                FollowTrajectorySequence(traj.getNextSample(2)),
+                traj.getNextSample(2).run(),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
                 cmds.comeBack(),
                 acmds.park()
