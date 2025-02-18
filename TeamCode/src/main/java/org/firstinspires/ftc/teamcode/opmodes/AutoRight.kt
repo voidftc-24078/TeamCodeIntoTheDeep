@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
+import org.firstinspires.ftc.teamcode.util.run
 import org.firstinspires.ftc.teamcode.util.toRadians
 import org.firstinspires.ftc.teamcode.util.turn
 import java.lang.Math.toRadians
@@ -27,7 +28,7 @@ open class AutoRight() : BaseOpMode() {
     override fun initialize() {
         robot.auto = true
         traj = Trajectories(robot, side)
-        cmds = Commands(robot, driver, slideAdjustSpeed)
+        cmds = Commands(robot, driver, config.slideAdjustSpeed)
         acmds = AutoCmds(robot, traj, cmds, driver)
     }
 
@@ -36,8 +37,10 @@ open class AutoRight() : BaseOpMode() {
             SequentialCommandGroup(
                 acmds.chamber(0),
                 acmds.pushRightSpikeMarks(),
-                turn(180.0.toRadians())
-//                acmds.getSpecimen()
+//                turn(180.0.toRadians()),
+                acmds.getSpecimen(),
+                acmds.cycleChamber(-1),
+                traj.parkRight().run()
             )
         ))
     }

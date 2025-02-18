@@ -21,7 +21,7 @@ object ArmTuning {
     @JvmField var pivotDepositFrontPosition: Double = 88.6
     @JvmField var pivotMiddlePosition: Double = 90.0
     @JvmField var pivotHorizontalPosition: Double = 20.0
-    @JvmField var pivotHighChamberPosition: Double = 48.0
+    @JvmField var pivotHighChamberPosition: Double = 92.0
 
     @JvmField var pivotTolerance: Double = 5.0
     @JvmField var slideTolerance: Double = 5.0

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode
 
 import com.arcrobotics.ftclib.command.Command
+import com.arcrobotics.ftclib.command.ConditionalCommand
 import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.ParallelCommandGroup
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
@@ -21,21 +22,32 @@ class AutoCmds(
     val driver: GamepadEx,
 ) {
     fun basket(basket: HighLow) = ParallelCommandGroup(
-            cmds.goBasket(basket),
-            traj.toBasket().run()
+        cmds.goBasket(basket),
+        traj.toBasket().run()
     )
 
-    fun park(): Command = traj.park().run().alongWith(
-        InstantCommand({ robot.arm.movePivot(ArmTuning.pivotUpPosition - 2.0) }
-    ))
+    fun park(): Command = ParallelCommandGroup(
+        traj.park().run(),
+        cmds.slideSet(SlideState.IN),
+        cmds.pivotMove(ArmTuning.pivotUpPosition - 2.0)
+    )
 
     fun chamber(specimen: Int) = SequentialCommandGroup(
             cmds.depositSpecimen().alongWith(
                 traj.driveToChamber(specimen).run()
             ),
-            cmds.hookSpecimenAuto(),
+            cmds.hookSpecimen(),
             cmds.openClaw(),
-            cmds.getSpecimen()
+            cmds.getSpecimenAuto()
+    )
+
+    fun cycleChamber(specimen: Int) = SequentialCommandGroup(
+        cmds.depositSpecimen().alongWith(
+            traj.cycleSpecimen(specimen).run()
+        ),
+        cmds.hookSpecimen(),
+        cmds.openClaw(),
+        cmds.getSpecimenAuto()
     )
 
     fun deliverSampleToBasket(basket: HighLow) = SequentialCommandGroup(
@@ -52,7 +64,7 @@ class AutoCmds(
     )
 
     fun getSpecimen() = SequentialCommandGroup(
-        cmds.getSpecimen().alongWith(traj.driveToGetSpecimen().run()),
+        cmds.getSpecimenAuto().alongWith(traj.driveToGetSpecimen().run()),
         cmds.closeClaw()
     )
 

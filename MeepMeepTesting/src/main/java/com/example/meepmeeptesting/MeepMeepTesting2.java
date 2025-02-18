@@ -30,7 +30,6 @@ public class MeepMeepTesting2 {
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 12.22)
                 .followTrajectorySequence(drive -> drive.trajectorySequenceBuilder(startPose)
-                        .lineToSplineHeading(chamberPose)
                         .waitSeconds(0.2)
 //                        .forward(5)
                         .splineToSplineHeading(new Pose2d(-22.0,45.0, toRadians(90.0)),toRadians(180.0))
@@ -45,9 +44,15 @@ public class MeepMeepTesting2 {
                         .lineToConstantHeading(new Vector2d(fSampleX-ss,12))
                         .splineToConstantHeading(new Vector2d(fSampleX-ss*2,12),toRadians(-270))
                         .lineToConstantHeading(new Vector2d(fSampleX-ss*2,dPush))
-                        .splineToConstantHeading(new Vector2d(getSpecimenPos.getX(),getSpecimenPos.getY()-12), toRadians(90.0))
-                        .waitSeconds(2)
-                        .splineToConstantHeading(getSpecimenPos.vec(), toRadians(90.0))
+                        .waitSeconds(0)
+                        .lineToConstantHeading(new Vector2d(getSpecimenPos.getX(),getSpecimenPos.getY()-12))
+                        .waitSeconds(0)
+                        .lineToConstantHeading(getSpecimenPos.vec())
+                        .lineToConstantHeading(new Vector2d(
+                            getSpecimenPos.getX()+20,
+                            getSpecimenPos.getY()-5
+                        ))
+                        .splineToConstantHeading(chamberPose.vec(), toRadians(270))
                         .build());
 
 

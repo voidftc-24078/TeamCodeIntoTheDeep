@@ -7,6 +7,7 @@ import com.arcrobotics.ftclib.command.Command
 import com.arcrobotics.ftclib.command.CommandBase
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Jeffery
+import org.firstinspires.ftc.teamcode.builder.cmd
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequenceBuilder
 
@@ -31,5 +32,7 @@ fun trajBuilder(start: Pose2d): TrajectoryBuilder {
 fun turn(angle: Double): Command {
     return { x: Pose2d -> trajSeqBuilder(x).turn(angle).build()}.run()
 }
+
+fun noop() = cmd{}
 
 fun Double.toRadians(): Double = Math.toRadians(this)

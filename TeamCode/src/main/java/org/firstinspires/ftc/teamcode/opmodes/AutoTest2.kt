@@ -21,7 +21,7 @@ class AutoTest2 : BaseOpMode() {
     override fun initialize() {
         robot.auto = true
         traj = Trajectories(robot, side)
-        cmds = Commands(robot, driver, slideAdjustSpeed)
+        cmds = Commands(robot, driver, config.slideAdjustSpeed)
         alliance = Alliance.BLUE
         side = Side.LEFT
     }

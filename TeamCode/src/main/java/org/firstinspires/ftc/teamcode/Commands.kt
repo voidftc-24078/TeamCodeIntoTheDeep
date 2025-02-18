@@ -104,7 +104,17 @@ class Commands (
         InstantCommand({ specimenToggle = true }),
         ParallelCommandGroup(
             slideSet(SlideState.IN),
-            pivotMove(30.0),
+            pivotMove(34.0),
+            wristDown(),
+            openClaw()
+        )
+    )
+
+    fun getSpecimenAuto() = SequentialCommandGroup(
+        InstantCommand({ specimenToggle = true }),
+        ParallelCommandGroup(
+            slideSet(SlideState.IN),
+            pivotMove(32.0),
             wristDown(),
             openClaw()
         )
@@ -207,7 +217,7 @@ class Commands (
 
     fun hookSpecimen() = SequentialCommandGroup(
         slideSet(SlideState.CLIP),
-        pivotMove(87.0).raceWith(WaitCommand(500))
+        pivotSet(PivotState.HIGHCHAMBER).raceWith(WaitCommand(500))
     )
 
     fun hookSpecimenAuto() = pivotMove(87.0).raceWith(WaitCommand(500))

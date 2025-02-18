@@ -27,12 +27,12 @@ class OldAuto() : BaseOpMode() {
     var commands: Commands? = null
     override fun initialize() {
         robot.auto = true
-        commands = Commands(robot, driver, slideAdjustSpeed)
+        commands = Commands(robot, driver, config.slideAdjustSpeed)
         robot.odometry.poseEstimate = initPose
     }
 
     override fun start() {
-        commands = Commands(robot, driver, slideAdjustSpeed)
+        commands = Commands(robot, driver, config.slideAdjustSpeed)
         commandScheduler.schedule(commands!!.initCommand())
 
         val backFacingBasket = Pose2d(52.0, 52.0, Math.toRadians(225.0))

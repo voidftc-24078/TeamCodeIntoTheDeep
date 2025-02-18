@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Jeffery
 import org.firstinspires.ftc.teamcode.PoseStorage
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
+import org.firstinspires.ftc.teamcode.tuning.OpModeTuning
 import kotlin.math.abs
 
 @Disabled
@@ -25,6 +26,8 @@ open class BaseOpMode : OpMode() {
 
     lateinit var commandScheduler: CommandScheduler
     lateinit var driver: GamepadEx
+
+    val config = OpModeTuning
 
     open fun initialize() {
     }
@@ -81,12 +84,5 @@ open class BaseOpMode : OpMode() {
         PoseStorage.pose = robot.odometry.poseEstimate
         robot.loop()
         periodic()
-    }
-
-    companion object {
-        @JvmField var pivotAdjustSpeed: Double = 0.5
-        @JvmField var slideAdjustSpeed: Double = 0.1
-        @JvmField var hangAdjustSpeed: Double = 0.01
-        @JvmField var turnSpeed: Double = 50.0
     }
 }

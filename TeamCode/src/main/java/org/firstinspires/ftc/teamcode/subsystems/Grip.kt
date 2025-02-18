@@ -8,18 +8,21 @@ import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.states.ClawState
 import org.firstinspires.ftc.teamcode.states.WristState
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning
+import org.firstinspires.ftc.teamcode.tuning.GripTuning
 import java.util.concurrent.TimeUnit
 
 @Config
 class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry) :
     SubsystemBase() {
+        val config = GripTuning
+
     var clawState: ClawState? = null
     var wristState: WristState? = null
     var clawTimer: Timing.Timer = Timing.Timer(
-        clawSpeed, TimeUnit.MILLISECONDS
+        config.clawSpeed, TimeUnit.MILLISECONDS
     )
     var wristTimer: Timing.Timer = Timing.Timer(
-        wristSpeed, TimeUnit.MILLISECONDS
+        config.wristSpeed, TimeUnit.MILLISECONDS
     )
 
     fun init() {
@@ -30,28 +33,21 @@ class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry
             return
         }
         clawState = state
-        // We can change the value of any variable/constant of FollowerConstants.
-        when (state) {
-            ClawState.OPEN -> moveClaw(clawOpenPosition)
-            ClawState.CLOSED -> moveClaw(clawClosePosition)
-        }
+        moveClaw(when (state) {
+            ClawState.OPEN -> config.clawOpenPosition
+            ClawState.CLOSED -> config.clawClosePosition
+        })
     }
 
     fun setWrist(state: WristState) {
         if (wristState == state) {
             return
         }
-        when (state) {
-            WristState.UP -> {
-//                if (arm.pivotSetpoint <= ArmTuning.pivotHorizontalPosition && !auto) {
-//                    return
-//                }
-                moveWrist(wristUpPosition)
-            }
-
-            WristState.DOWN -> moveWrist(wristDownPosition)
-            WristState.DRIVE -> moveWrist(wristDrivePosition)
-        }
+        moveWrist(when (state) {
+            WristState.UP -> config.wristUpPosition
+            WristState.DOWN -> config.wristDownPosition
+            WristState.DRIVE -> config.wristDrivePosition
+        })
         wristState = state
     }
 
@@ -88,19 +84,5 @@ class Grip(var clawServo: Servo, var wristServo: Servo, var telemetry: Telemetry
     override fun periodic() {
         telemetry.addData("claw state", clawState)
         telemetry.addData("wrist state", wristState)
-    }
-
-    companion object {
-        var clawOpenPosition: Double = 0.2
-        var clawClosePosition: Double = 0.0
-        var wristDownPosition: Double = 0.7
-        var wristUpPosition: Double = 0.6
-        var wristDrivePosition: Double = 0.5
-
-        // seconds
-        var wristSpeed: Long = 1000
-
-        // ms
-        var clawSpeed: Long = 200
     }
 }

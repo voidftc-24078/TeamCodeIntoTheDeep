@@ -15,7 +15,7 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
     val initPose: Pose2d
     init {
         initPose = if (side == Side.LEFT) {
-            Poses.leftStartPos 
+            Poses.leftStartPos
         } else if (side == Side.RIGHT) {
             Poses.rightStartPos
         } else {
@@ -45,7 +45,7 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
     }
 
     // get another sample
-    fun getNextSample(sample: Int): ((Pose2d) -> TrajectorySequence) = { x -> val space = Poses.ss*sample-1; trajSeqBuilder(x)
+    fun getNextSample(sample: Int): ((Pose2d) -> TrajectorySequence) = { x -> val space = Poses.ss*(sample-1); trajSeqBuilder(x)
             .lineToSplineHeading(
                 Pose2d(
                     Poses.firstSamplePos.x+space,
@@ -78,18 +78,51 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
             .build()
     }
 
+    fun cycleSpecimen(specimen: Int): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
+        .setVelConstraint(
+            Odometry.getVelocityConstraint(
+                30.0,
+                DriveConstants.MAX_ANG_VEL,
+                DriveConstants.TRACK_WIDTH
+            )
+        )
+        .lineToConstantHeading(Vector2d(
+            Poses.getSpecimenPos.x+20,
+            Poses.getSpecimenPos.y-5
+        ))
+        .splineToConstantHeading(Vector2d(
+            Poses.chamberPos.x + (specimen*Poses.specimenSpacing),
+            Poses.chamberPos.y
+        ), toRadians(270.0))
+        .build()
+    }
+
     fun driveToChamber(specimen: Int): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-            .lineToSplineHeading(Pose2d(
-                Poses.chamberPos.x + (specimen*Poses.specimenSpacing),
-                Poses.chamberPos.y,
-                Poses.chamberPos.heading
-            ))
-            .build()
+        .lineToSplineHeading(Pose2d(
+            Poses.chamberPos.x + (specimen*Poses.specimenSpacing),
+            Poses.chamberPos.y,
+            Poses.chamberPos.heading
+        ))
+        .build()
     }
 
     fun driveToGetSpecimen(): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-            .splineToConstantHeading(Vector2d(Poses.getSpecimenPos.x,Poses.getSpecimenPos.y-12), toRadians(90.0))
-            .splineToConstantHeading(Poses.getSpecimenPos.vec(), toRadians(90.0))
+        .lineToConstantHeading(Vector2d(Poses.getSpecimenPos.x,Poses.getSpecimenPos.y-12))
+        .setVelConstraint(
+            Odometry.getVelocityConstraint(
+                30.0,
+                DriveConstants.MAX_ANG_VEL,
+                DriveConstants.TRACK_WIDTH
+            )
+        )
+        .lineToConstantHeading(Poses.getSpecimenPos.vec())
+        .resetConstraints()
+        .build()
+    }
+
+    fun parkRight(): ((Pose2d) -> TrajectorySequence) = { x ->
+        trajSeqBuilder(x)
+            .lineToSplineHeading(Pose2d(Poses.getSpecimenPos.x, Poses.rightStartPos.y, toRadians(270.0)))
             .build()
     }
 
@@ -116,7 +149,7 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
             .waitSeconds(0.0)
             .splineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss*2,12.0),toRadians(-270.0))
             .lineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss*2,Poses.dPush))
-            .resetVelConstraint()
+            .resetConstraints()
             .build()
     }
 }

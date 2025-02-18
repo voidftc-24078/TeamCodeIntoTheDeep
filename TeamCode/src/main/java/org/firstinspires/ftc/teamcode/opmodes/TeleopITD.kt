@@ -22,7 +22,7 @@ class TeleopITD : BaseOpMode() {
     override fun initialize() {
         robot.hang.isEnabled = true
         traj = Trajectories(robot, side)
-        cmds = Commands(robot, driver, slideAdjustSpeed)
+        cmds = Commands(robot, driver, config.slideAdjustSpeed)
 
         commandScheduler.schedule(RepeatCommand(cmds.slideAdjustCommand()))
 
@@ -43,8 +43,8 @@ class TeleopITD : BaseOpMode() {
             InstantCommand({ robot.grip.setWrist(WristState.UP) }),
             InstantCommand({ robot.grip.setWrist(WristState.DOWN) })
         )
-        dpadUp.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(pivotAdjustSpeed) })))
-        dpadDown.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(-pivotAdjustSpeed) })))
+        dpadUp.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(config.pivotAdjustSpeed) })))
+        dpadDown.whenHeld(RepeatCommand(InstantCommand({ robot.arm.adjustPivot(-config.pivotAdjustSpeed) })))
         rb.toggleWhenActive(cmds.closeClaw(), cmds.openClaw())
         lb.toggleWhenActive(cmds.goBasket(HighLow.HIGH), cmds.getDownFromBasketCommand())
         xButton.whenPressed(cmds.intakeCommand())

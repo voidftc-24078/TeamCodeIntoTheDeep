@@ -24,21 +24,22 @@ open class AutoLeft() : BaseOpMode() {
     override fun initialize() {
         robot.auto = true
         traj = Trajectories(robot, side)
-        cmds = Commands(robot, driver, slideAdjustSpeed)
+        cmds = Commands(robot, driver, config.slideAdjustSpeed)
         acmds = AutoCmds(robot, traj, cmds, driver)
     }
 
     override fun start() {
         commandScheduler.schedule(cmds.initCommand().andThen(
             SequentialCommandGroup(
-                cmds.prepPickup(),
-                traj.pushPreload().run(),
-                traj.getSample(1).run(),
+//                cmds.prepPickup(),
+//                traj.pushPreload().run(),
+                acmds.deliverSampleToBasket(HighLow.HIGH),
+                cmds.comeBack(),
+                traj.getNextSample(1).run(),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
                 cmds.comeBack(),
                 traj.getNextSample(2).run(),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
-                cmds.comeBack(),
                 acmds.park()
             )
         ))
