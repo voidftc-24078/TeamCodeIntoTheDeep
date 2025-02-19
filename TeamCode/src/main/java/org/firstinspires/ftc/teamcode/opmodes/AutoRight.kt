@@ -40,7 +40,7 @@ open class AutoRight() : BaseOpMode() {
 //                turn(180.0.toRadians()),
                 acmds.getSpecimen(),
                 acmds.cycleChamber(-1),
-                traj.parkRight().run()
+                acmds.parkRight() 
             )
         ))
     }

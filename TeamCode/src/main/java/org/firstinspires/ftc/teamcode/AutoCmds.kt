@@ -72,4 +72,6 @@ class AutoCmds(
         cmds.wristUp(), cmds.closeClaw(),
         traj.pushRightSpikes().run()
     )
+
+    fun parkRight() = cmds.closeClaw().alongWith(traj.parkRight().run())
 }

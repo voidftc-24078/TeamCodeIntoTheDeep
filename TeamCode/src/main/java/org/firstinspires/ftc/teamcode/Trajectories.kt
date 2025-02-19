@@ -130,7 +130,7 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
 //        .forward(5.0)
             .setVelConstraint(
                 Odometry.getVelocityConstraint(
-                    30.0,
+                    30.0, 
                     DriveConstants.MAX_ANG_VEL,
                     DriveConstants.TRACK_WIDTH
                 )

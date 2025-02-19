@@ -29,16 +29,14 @@ open class AutoLeft() : BaseOpMode() {
     }
 
     override fun start() {
-        commandScheduler.schedule(cmds.initCommand().andThen(
+        commandScheduler.schedule(cmds.initCommand().alongWith(
             SequentialCommandGroup(
 //                cmds.prepPickup(),
 //                traj.pushPreload().run(),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
-                cmds.comeBack(),
-                traj.getNextSample(1).run(),
+                cmds.comeBack().alongWith(traj.getNextSample(1).run()),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
-                cmds.comeBack(),
-                traj.getNextSample(2).run(),
+                cmds.comeBack().alongWith(traj.getNextSample(2).run()),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
                 acmds.park()
             )
