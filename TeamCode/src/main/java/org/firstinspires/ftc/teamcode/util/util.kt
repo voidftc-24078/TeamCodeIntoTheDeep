@@ -18,7 +18,7 @@ val startPose: Pose2d
 //fun Trajectory.asLambda(): (Pose2d) -> Trajectory = { this }
 
 fun ((Pose2d) -> TrajectorySequence).run() = Commands.Run(this)
-fun ((Pose2d) -> Trajectory).run() = Commands.RunTraj(this) 
+fun ((Pose2d) -> Trajectory).run() = Commands.RunTraj(this)
 
 fun trajSeqBuilder(start: Pose2d): TrajectorySequenceBuilder {
     return Jeffery.instance.odometry.trajectorySequenceBuilder(start)

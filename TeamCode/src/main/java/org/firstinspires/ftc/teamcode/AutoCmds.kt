@@ -63,7 +63,7 @@ class AutoCmds(
             WaitCommand(500)
     )
 
-    fun getNextSample(sample: Int) = cmds.comeBack().alongWith(traj.getNextSample(1).run())
+    fun getNextSample(sample: Int) = cmds.comeBack().alongWith(traj.getNextSample(sample).run())
 
     fun getSpecimen() = SequentialCommandGroup(
         cmds.getSpecimenAuto().alongWith(traj.driveToGetSpecimen().run()),
