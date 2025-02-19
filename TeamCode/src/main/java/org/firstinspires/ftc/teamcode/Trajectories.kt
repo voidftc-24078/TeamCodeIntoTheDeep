@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.states.Side
 import org.firstinspires.ftc.teamcode.subsystems.Odometry
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequenceBuilder
+import org.firstinspires.ftc.teamcode.util.tSBuilder
 import org.firstinspires.ftc.teamcode.util.trajSeqBuilder
 import org.firstinspires.ftc.teamcode.util.trajBuilder
 import java.lang.Math.toRadians
@@ -25,22 +26,23 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
     }
     val forwardDir: Double = toRadians(270.0)
 
-    fun pushPreload(): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-            .setAccelConstraint(Odometry.getAccelerationConstraint(50.0))
+    fun pushPreload() = tSBuilder {
+            setAccelConstraint(Odometry.getAccelerationConstraint(50.0))
             .strafeTo(Vector2d(56.0, initPose.y - 2))
             .resetAccelConstraint()
             .strafeRight(8.0)
-            .build() }
+            .build()
+    }
 
-    fun getSample(sample: Int): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-            .strafeTo(Vector2d(
+    fun getSample(sample: Int) = tSBuilder {
+            strafeTo(Vector2d(
                 Poses.firstSamplePos.x+(Poses.ss*(sample-1)),
                 Poses.firstSamplePos.y
             )).build()
     }
 
-    fun toBasket(): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x) // goto high basket
-            .lineToSplineHeading(Poses.backFacingBasket)
+    fun toBasket() = tSBuilder { // goto high basket
+            lineToSplineHeading(Poses.backFacingBasket)
             .build()
     }
 
@@ -69,17 +71,17 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
             .build()
     }
 
-    fun park(): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
+    fun park() = tSBuilder {
             //.setAccelConstraint(Odometry.getAccelerationConstraint(22.0))
             //.setVelConstraint(Odometry.getVelocityConstraint(50.0, DriveConstants.MAX_ANG_VEL, DriveConstants.TRACK_WIDTH))
-            .lineToSplineHeading(Poses.infrontOfParkPose)
+            lineToSplineHeading(Poses.infrontOfParkPose)
             //.resetConstraints()
             .lineToSplineHeading(Poses.ascentParkPos)
             .build()
     }
 
-    fun cycleSpecimen(specimen: Int): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-        .setVelConstraint(
+    fun cycleSpecimen(specimen: Int) = tSBuilder {
+        setVelConstraint(
             Odometry.getVelocityConstraint(
                 30.0,
                 DriveConstants.MAX_ANG_VEL,
@@ -97,17 +99,18 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
         .build()
     }
 
-    fun driveToChamber(specimen: Int): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-        .lineToSplineHeading(Pose2d(
-            Poses.chamberPos.x + (specimen*Poses.specimenSpacing),
-            Poses.chamberPos.y,
-            Poses.chamberPos.heading
-        ))
-        .build()
+    fun driveToChamber(specimen: Int) = tSBuilder {
+        lineToSplineHeading(
+            Pose2d(
+                Poses.chamberPos.x + (specimen * Poses.specimenSpacing),
+                Poses.chamberPos.y,
+                Poses.chamberPos.heading
+            )
+        ).build()
     }
 
-    fun driveToGetSpecimen(): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
-        .lineToConstantHeading(Vector2d(Poses.getSpecimenPos.x,Poses.getSpecimenPos.y-12))
+    fun driveToGetSpecimen() = tSBuilder {
+        lineToConstantHeading(Vector2d(Poses.getSpecimenPos.x,Poses.getSpecimenPos.y-12))
         .setVelConstraint(
             Odometry.getVelocityConstraint(
                 30.0,
@@ -120,15 +123,14 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
         .build()
     }
 
-    fun parkRight(): ((Pose2d) -> TrajectorySequence) = { x ->
-        trajSeqBuilder(x)
-            .lineToSplineHeading(Pose2d(Poses.getSpecimenPos.x, Poses.rightStartPos.y, toRadians(270.0)))
+    fun parkRight() = tSBuilder {
+            lineToSplineHeading(Pose2d(Poses.getSpecimenPos.x, Poses.rightStartPos.y, toRadians(270.0)))
             .build()
     }
 
-    fun pushRightSpikes(): ((Pose2d) -> TrajectorySequence) = { x -> trajSeqBuilder(x)
+    fun pushRightSpikes() = tSBuilder {
 //        .forward(5.0)
-            .setVelConstraint(
+            setVelConstraint(
                 Odometry.getVelocityConstraint(
                     30.0, 
                     DriveConstants.MAX_ANG_VEL,
