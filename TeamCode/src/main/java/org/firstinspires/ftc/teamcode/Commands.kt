@@ -190,25 +190,6 @@ class Commands (
 
     fun waitOdo() = WaitUntilCommand { !robot.odometry.isBusy }
 
-    //    public SequentialCommandGroup closeClaw = new SequentialCommandGroup(
-    //            new InstantCommand(() -> robot.grip.setClaw(ClawState.CLOSED)),
-    //            new WaitUntilCommand(() -> robot.grip.hasClawFinished())
-    //    );
-    fun getDown() = SequentialCommandGroup(
-        wristDown(),
-        InstantCommand({
-            robot.grip.setClaw(ClawState.CLOSED)
-            robot.arm.setPivot(PivotState.MIDDLE)
-            robot.arm.setSlide(SlideState.IN)
-        }),
-        WaitUntilCommand { robot.arm.slideIsFinished() },
-        InstantCommand({
-            robot.arm.pivotSetpoint =
-                ArmTuning.pivotDownPosition + 2.0
-        }),
-        WaitUntilCommand { robot.arm.pivotPosition <= ArmTuning.pivotHorizontalPosition }
-    )
-
     fun prepPickup() = ParallelCommandGroup(
         wristDown(),
         openClaw(),
@@ -225,8 +206,6 @@ class Commands (
         slideSet(SlideState.CLIP),
         pivotSet(PivotState.HIGHCHAMBER).raceWith(WaitCommand(500))
     )
-
-    fun hookSpecimenAuto() = pivotMove(87.0).raceWith(WaitCommand(500))
 
     class FollowTrajectorySequence(val trajectorySequence: TrajectorySequence) :
         CommandBase() {
