@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.PivotState
 import org.firstinspires.ftc.teamcode.states.SlideState
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning
+import org.firstinspires.ftc.teamcode.tuning.GripTuning
 import org.firstinspires.ftc.teamcode.util.run
 
 class AutoCmds(
@@ -37,8 +38,7 @@ class AutoCmds(
                 traj.driveToChamber(specimen).run()
             ),
             cmds.hookSpecimen(),
-            cmds.openClaw(),
-            cmds.getSpecimenAuto()
+            cmds.exitChamber(),
     )
 
     fun cycleChamber(specimen: Int) = SequentialCommandGroup(
@@ -62,6 +62,8 @@ class AutoCmds(
             ),
             WaitCommand(500)
     )
+
+    fun getNextSample(sample: Int) = cmds.comeBack().alongWith(traj.getNextSample(1).run())
 
     fun getSpecimen() = SequentialCommandGroup(
         cmds.getSpecimenAuto().alongWith(traj.driveToGetSpecimen().run()),

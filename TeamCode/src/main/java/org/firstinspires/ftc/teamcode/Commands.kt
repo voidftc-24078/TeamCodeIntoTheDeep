@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Arm
 import org.firstinspires.ftc.teamcode.subsystems.Grip
 import org.firstinspires.ftc.teamcode.trajectorysequence.TrajectorySequence
 import org.firstinspires.ftc.teamcode.tuning.ArmTuning
+import org.firstinspires.ftc.teamcode.tuning.GripTuning
 
 class Commands (
     val robot: Jeffery,
@@ -119,6 +120,11 @@ class Commands (
             openClaw()
         )
     )
+
+    fun exitChamber() = InstantCommand({ specimenToggle = true }).andThen(openClaw().raceWith(SequentialCommandGroup(
+        pivotMove(31.25),
+        slideSet(SlideState.IN)
+    )))
 
     fun toggleSpecimen() = ConditionalCommand(
         depositSpecimen().alongWith(

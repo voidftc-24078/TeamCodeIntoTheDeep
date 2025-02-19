@@ -8,7 +8,6 @@ import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.HighLow
 import org.firstinspires.ftc.teamcode.states.Side
-import org.firstinspires.ftc.teamcode.util.run
 
 @Autonomous(name = "AutoLeft")
 open class AutoLeft() : BaseOpMode() {
@@ -34,9 +33,9 @@ open class AutoLeft() : BaseOpMode() {
 //                cmds.prepPickup(),
 //                traj.pushPreload().run(),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
-                cmds.comeBack().alongWith(traj.getNextSample(1).run()),
+                acmds.getNextSample(1),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
-                cmds.comeBack().alongWith(traj.getNextSample(2).run()),
+                acmds.getNextSample(2),
                 acmds.deliverSampleToBasket(HighLow.HIGH),
                 acmds.park()
             )

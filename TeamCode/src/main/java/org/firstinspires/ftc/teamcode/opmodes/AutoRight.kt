@@ -1,18 +1,12 @@
 package org.firstinspires.ftc.teamcode.opmodes
 
-import com.arcrobotics.ftclib.command.InstantCommand
 import com.arcrobotics.ftclib.command.SequentialCommandGroup
-import com.arcrobotics.ftclib.command.WaitCommand
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous
 import org.firstinspires.ftc.teamcode.AutoCmds
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
 import org.firstinspires.ftc.teamcode.states.Side
-import org.firstinspires.ftc.teamcode.util.run
-import org.firstinspires.ftc.teamcode.util.toRadians
-import org.firstinspires.ftc.teamcode.util.turn
-import java.lang.Math.toRadians
 
 @Autonomous(name = "AutoRight")
 open class AutoRight() : BaseOpMode() {
