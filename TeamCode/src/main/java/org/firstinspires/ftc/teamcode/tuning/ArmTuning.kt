@@ -25,4 +25,6 @@ object ArmTuning {
 
     @JvmField var pivotTolerance: Double = 5.0
     @JvmField var slideTolerance: Double = 5.0
+
+    @JvmField var pivotForwardChamberPos = 37.5
 }

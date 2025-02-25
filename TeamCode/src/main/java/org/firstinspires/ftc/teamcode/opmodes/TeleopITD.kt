@@ -51,6 +51,9 @@ class TeleopITD : BaseOpMode() {
         yButton.whenPressed(cmds.pickupCommand())
         bButton.whenPressed(cmds.forwardChamber())
 
+        back.whenPressed(cmds.readyHang())
+        start.whenPressed(cmds.hang())
+
         leftStickClick.whenPressed(cmds.getSpecimen())
         rightStickClick.whenPressed(cmds.toggleSpecimen())
     }

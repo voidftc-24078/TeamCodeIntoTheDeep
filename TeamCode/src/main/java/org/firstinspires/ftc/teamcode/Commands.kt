@@ -189,8 +189,17 @@ class Commands (
     )
 
     fun forwardChamber() = ParallelCommandGroup(
-        pivotMove(37.5),
+        pivotMove(ArmTuning.pivotForwardChamberPos),
         slideMove(7.1825)
+    )
+
+    fun readyHang() = ParallelCommandGroup(
+        pivotMove(115.0), slideMove(10.0), wristUp()
+    )
+
+    fun hang() = SequentialCommandGroup(
+        slideMove(8.0),
+        pivotSet(PivotState.HORIZONTAL).alongWith(slideMove(2.0))
     )
 
     fun waitOdo() = WaitUntilCommand { !robot.odometry.isBusy }
