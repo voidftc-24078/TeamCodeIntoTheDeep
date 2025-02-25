@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.AutoCmds
 import org.firstinspires.ftc.teamcode.Commands
 import org.firstinspires.ftc.teamcode.Trajectories
 import org.firstinspires.ftc.teamcode.states.Alliance
+import org.firstinspires.ftc.teamcode.states.ClawState
 import org.firstinspires.ftc.teamcode.states.Side
 
 @Autonomous(name = "AutoRight")
@@ -44,6 +45,14 @@ open class AutoRight() : BaseOpMode() {
         telemetry.addData("x", poseEstimate.x)
         telemetry.addData("y", poseEstimate.y)
         telemetry.addData("heading", poseEstimate.heading)
+    }
+    override fun runDuringInit() {
+        if (gamepad1.a) {
+            robot.grip.setClaw(ClawState.CLOSED)
+        }
+        if (gamepad1.b) {
+            robot.grip.setClaw(ClawState.OPEN)
+        }
     }
 }
 

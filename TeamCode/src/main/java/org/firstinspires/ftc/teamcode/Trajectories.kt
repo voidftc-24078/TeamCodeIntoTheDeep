@@ -124,7 +124,15 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
     }
 
     fun parkRight() = tSBuilder {
-            lineToSplineHeading(Pose2d(Poses.getSpecimenPos.x, Poses.rightStartPos.y, toRadians(270.0)))
+        setVelConstraint(
+            Odometry.getVelocityConstraint(
+                90.0,
+                DriveConstants.MAX_ANG_VEL,
+                DriveConstants.TRACK_WIDTH
+            )
+        )
+            .lineToSplineHeading(Pose2d(Poses.getSpecimenPos.x, Poses.rightStartPos.y, toRadians(270.0)))
+            .resetConstraints()
             .build()
     }
 
@@ -145,11 +153,11 @@ class Trajectories(val robot: Jeffery, val side: Side?) {
             .lineToConstantHeading(Vector2d(Poses.fSampleX,Poses.dPush))
             .lineToConstantHeading(Vector2d(Poses.fSampleX,12.0))
             .waitSeconds(0.0)
-            .splineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss,12.0),toRadians(-270.0))
+            .lineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss,12.0))
             .lineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss,Poses.dPush))
             .lineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss,12.0))
             .waitSeconds(0.0)
-            .splineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss*2,12.0),toRadians(-270.0))
+            .lineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss*2,12.0))
             .lineToConstantHeading(Vector2d(Poses.fSampleX-Poses.ss*2,Poses.dPush))
             .resetConstraints()
             .build()

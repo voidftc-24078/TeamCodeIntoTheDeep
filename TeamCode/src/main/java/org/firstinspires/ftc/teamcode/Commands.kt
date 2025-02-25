@@ -105,7 +105,7 @@ class Commands (
         InstantCommand({ specimenToggle = true }),
         ParallelCommandGroup(
             slideSet(SlideState.IN),
-            pivotMove(34.0),
+            pivotMove(29.5),
             wristDown(),
             openClaw()
         )
@@ -186,6 +186,11 @@ class Commands (
         pivotSet(PivotState.DOWN),
         slideSet(SlideState.SLIGHTLYOUT),
         wristDown()
+    )
+
+    fun forwardChamber() = ParallelCommandGroup(
+        pivotMove(37.5),
+        slideMove(7.1825)
     )
 
     fun waitOdo() = WaitUntilCommand { !robot.odometry.isBusy }

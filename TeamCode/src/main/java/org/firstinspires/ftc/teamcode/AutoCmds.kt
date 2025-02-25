@@ -71,9 +71,10 @@ class AutoCmds(
     )
 
     fun pushRightSpikeMarks() = ParallelCommandGroup(
-        cmds.wristUp(), cmds.closeClaw(),
+        cmds.wristDown(), cmds.closeClaw(), cmds.pivotMove(57.0),
         traj.pushRightSpikes().run()
     )
 
-    fun parkRight() = cmds.closeClaw().alongWith(traj.parkRight().run())
+
+    fun parkRight() = cmds.closeClaw().alongWith(traj.parkRight().run()).alongWith(cmds.pivotSet(PivotState.MIDDLE))
 }

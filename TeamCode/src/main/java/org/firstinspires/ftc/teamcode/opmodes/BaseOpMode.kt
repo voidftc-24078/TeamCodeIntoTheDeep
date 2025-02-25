@@ -29,8 +29,7 @@ open class BaseOpMode : OpMode() {
 
     val config = OpModeTuning
 
-    open fun initialize() {
-    }
+    open fun initialize() {}
 
     override fun init() {
         timer = ElapsedTime()
@@ -76,13 +75,17 @@ open class BaseOpMode : OpMode() {
         robot.drivetrain.br.power = ((y - x) + rx) / denominator
     }
 
-    open fun periodic() {
-    }
+    open fun periodic() {}
 
     override fun loop() {
         commandScheduler.run()
         PoseStorage.pose = robot.odometry.poseEstimate
         robot.loop()
         periodic()
+    }
+    open fun runDuringInit() {}
+    override fun init_loop() {
+        robot.loop()
+        runDuringInit()
     }
 }

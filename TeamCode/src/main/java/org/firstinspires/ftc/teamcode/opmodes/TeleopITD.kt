@@ -49,7 +49,7 @@ class TeleopITD : BaseOpMode() {
         lb.toggleWhenActive(cmds.goBasket(HighLow.HIGH), cmds.getDownFromBasketCommand())
         xButton.whenPressed(cmds.intakeCommand())
         yButton.whenPressed(cmds.pickupCommand())
-        bButton.whenPressed(InstantCommand({ robot.arm.setPivot(PivotState.DOWN) }))
+        bButton.whenPressed(cmds.forwardChamber())
 
         leftStickClick.whenPressed(cmds.getSpecimen())
         rightStickClick.whenPressed(cmds.toggleSpecimen())
